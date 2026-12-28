@@ -9,6 +9,8 @@ export const users = {
   lockedOut: { username: envOrDefault('LOCKED_OUT_USER', 'locked_out_user'), password },
   problem: { username: envOrDefault('PROBLEM_USER', 'problem_user'), password },
   visual: { username: envOrDefault('VISUAL_USER', 'visual_user'), password },
+  performanceGlitch: { username: envOrDefault('PERFORMANCE_GLITCH_USER', 'performance_glitch_user'), password },
+  error: { username: envOrDefault('ERROR_USER', 'error_user'), password },
 } as const satisfies Record<string, Credentials>;
 
 /** Users whose authenticated browser state is prepared by `auth.setup.ts`. */

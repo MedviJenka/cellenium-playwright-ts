@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A push to a branch with an open PR triggers both events; only the newest run per ref is kept.
+concurrency:
+  group: package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,17 +26,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Unit tests use fake pages, so no browser is installed.
       - name: Set up Node ${{ matrix.node-version }}
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Typecheck
         run: npm run typecheck
@@ -46,3 +45,4 @@ jobs:
         with:
           name: playwright-report-node${{ matrix.node-version }}
           path: playwright-report
+          retention-days: 14

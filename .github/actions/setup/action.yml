@@ -1,0 +1,48 @@
+name: Set up test environment
+description: Installs Node and npm dependencies, and restores or installs Playwright browsers from cache.
+
+inputs:
+  node-version:
+    description: Node.js version
+    default: '22'
+  browsers:
+    description: Space-separated Playwright browsers to install; empty installs none
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Resolve Playwright version
+      if: ${{ inputs.browsers != '' }}
+      id: pw
+      shell: bash
+      run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+    # Browser binaries are keyed on the exact Playwright version, so an upgrade always downloads fresh ones.
+    - name: Restore Playwright browsers
+      if: ${{ inputs.browsers != '' }}
+      id: pw-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ inputs.browsers }}
+
+    - name: Install Playwright browsers
+      if: ${{ inputs.browsers != '' && steps.pw-cache.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: npx playwright install --with-deps ${{ inputs.browsers }}
+
+    # The cache holds binaries only; OS libraries still have to be installed on every fresh runner.
+    - name: Install browser system dependencies
+      if: ${{ inputs.browsers != '' && steps.pw-cache.outputs.cache-hit == 'true' }}
+      shell: bash
+      run: npx playwright install-deps ${{ inputs.browsers }}

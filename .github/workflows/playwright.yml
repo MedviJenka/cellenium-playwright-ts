@@ -26,60 +26,53 @@ jobs:
     name: Typecheck, lint, API tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      BLOB_NAME: api
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
       - name: API tests
         run: npm run test:api
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: report-api
-          path: playwright-report/
-          retention-days: 14
+          name: blob-api
+          path: blob-report/
+          retention-days: 3
 
   e2e:
     name: E2E (${{ matrix.browser }})
+    # Static checks are cheap; browser runs only start once they pass.
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox]
+    env:
+      BLOB_NAME: ${{ matrix.browser }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Install ${{ matrix.browser }} with system dependencies
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+          browsers: ${{ matrix.browser }}
       # The step fails when any test fails; reports are uploaded afterwards without masking that status.
       - name: Run functional and security tests
         run: npx playwright test --project=${{ matrix.browser }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: report-${{ matrix.browser }}
-          path: playwright-report/
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        if: ${{ failure() }}
-        with:
-          name: failure-artifacts-${{ matrix.browser }}
-          path: test-results/
-          retention-days: 14
+          name: blob-${{ matrix.browser }}
+          path: blob-report/
+          retention-days: 3
 
   visual:
     name: Visual (${{ matrix.browser }})
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -87,26 +80,33 @@ jobs:
       matrix:
         browser: [chromium, firefox]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+          browsers: ${{ matrix.browser }}
       - name: Generate Linux baselines
         if: ${{ inputs.update_snapshots }}
         run: npx playwright test --project=visual-${{ matrix.browser }} --update-snapshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ inputs.update_snapshots }}
         with:
           name: linux-baselines-${{ matrix.browser }}
           path: tests/visual/**/*-linux.png
-      # Baselines are OS-specific; compare only once Linux baselines are committed.
+      # Baselines are OS-specific; without committed Linux ones the comparison cannot run.
+      # Say so loudly instead of letting a skipped check look like a green one.
+      - name: Check for Linux baselines
+        id: baselines
+        if: ${{ !inputs.update_snapshots }}
+        run: |
+          if [ -n "$(find tests/visual -name '*-visual-${{ matrix.browser }}-linux.png' -print -quit)" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Visual tests not run (${{ matrix.browser }})::No Linux baselines committed. Run this workflow manually with update_snapshots, then commit the PNGs from the linux-baselines artifact."
+          fi
       - name: Compare against baselines
-        if: ${{ !inputs.update_snapshots && hashFiles(format('tests/visual/**/*-visual-{0}-linux.png', matrix.browser)) != '' }}
+        if: ${{ steps.baselines.outputs.present == 'true' }}
         run: npx playwright test --project=visual-${{ matrix.browser }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
           name: visual-diff-${{ matrix.browser }}
@@ -115,27 +115,56 @@ jobs:
 
   known-defects:
     name: Known defects (expected to fail)
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # These tests assert correct behaviour against known application bugs (BUGS.md), so they fail today.
     # They are reported, not gating; a test turning green means a bug was fixed and BUGS.md needs updating.
     continue-on-error: true
     env:
+      BLOB_NAME: known-defects
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+          browsers: chromium
       - name: Run regression and bini suites
         run: npx playwright test --project=regression --project=bini
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: report-known-defects
+          name: blob-known-defects
+          path: blob-report/
+          retention-days: 3
+
+  report:
+    name: Merge reports
+    # One HTML report for the whole run instead of one per job.
+    needs: [quality, e2e, known-defects]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+      - name: Merge into one HTML report
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: npx playwright merge-reports --reporter html,json ./all-blob-reports
+      - name: Publish summary
+        run: |
+          jq -r '.stats | "| Passed | Failed | Flaky | Skipped |\n|---|---|---|---|\n| \(.expected) | \(.unexpected) | \(.flaky) | \(.skipped) |"' \
+            results.json >> "$GITHUB_STEP_SUMMARY"
+          echo "Full report: the **playwright-report** artifact of this run. Failures in the known-defects job are expected (BUGS.md)." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
           path: playwright-report/
           retention-days: 14

@@ -27,7 +27,15 @@ export default defineConfig({
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.001 },
   },
   // `open: 'never'` keeps a failed local run from blocking on the report server; use `npm run report`.
-  reporter: isCI ? [['list'], ['html', { open: 'never' }], ['github']] : [['list'], ['html', { open: 'never' }]],
+  // On CI each job also writes a blob, named by BLOB_NAME, that the workflow merges into one report.
+  reporter: isCI
+    ? [
+        ['list'],
+        ['html', { open: 'never' }],
+        ['github'],
+        ['blob', { fileName: `report-${envOrDefault('BLOB_NAME', 'local')}.zip` }],
+      ]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: envOrDefault('BASE_URL', 'https://www.saucedemo.com'),
     testIdAttribute: 'data-test',
@@ -35,7 +43,8 @@ export default defineConfig({
     actionTimeout: seconds('ACTION_TIMEOUT_SECONDS', 10),
     navigationTimeout: seconds('NAVIGATION_TIMEOUT_SECONDS', 15),
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    // SCREENSHOT=on keeps a final screenshot of every test, passing ones included.
+    screenshot: envOrDefault('SCREENSHOT', 'only-on-failure') === 'on' ? 'on' : 'only-on-failure',
     video: 'retain-on-failure',
   },
   projects: [

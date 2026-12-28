@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import type { Page, TestInfo } from '@playwright/test';
 import { z } from 'zod';
 import { runAgent, type AgentStep } from '../agent.js';
@@ -80,6 +81,24 @@ export class Bini {
   constructor(private readonly testInfo: TestInfo) {}
 
   /**
+   * Saves what bini sent to or got from the model as a file in the test's output folder
+   * (test-results/<test>/bini-*.png|json), kept for passing tests too, and attaches it to the HTML report.
+   */
+  private async keep(
+    name: string,
+    { body, contentType }: { body: string | Buffer; contentType: string },
+  ): Promise<void> {
+    const extension = contentType === 'application/json' ? 'json' : (contentType.split('/')[1] ?? 'bin');
+    const slug = name
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase();
+    const file = this.testInfo.outputPath(`${slug}.${extension}`);
+    await writeFile(file, body);
+    await this.testInfo.attach(name, { body, contentType });
+  }
+
+  /**
    * Compares the card's product photo with an approved sample (file path or data URI).
    * Catches a wrong photo even when it is plausible for the title, e.g. another backpack.
    */
@@ -91,11 +110,11 @@ export class Bini {
     await card.image.scrollIntoViewIfNeeded();
     const actual = await card.image.screenshot({ animations: 'disabled' });
     const reference = encodeImage(referenceImage);
-    await this.testInfo.attach(`bini reference – ${productName}`, {
+    await this.keep(`bini reference – ${productName}`, {
       body: Buffer.from(reference.slice(reference.indexOf(',') + 1), 'base64'),
       contentType: reference.slice('data:'.length, reference.indexOf(';')),
     });
-    await this.testInfo.attach(`bini actual – ${productName}`, { body: actual, contentType: 'image/png' });
+    await this.keep(`bini actual – ${productName}`, { body: actual, contentType: 'image/png' });
 
     const verdict = await analyzeImages({
       schema: ReferenceImageVerdictSchema,
@@ -106,7 +125,7 @@ export class Bini {
       referenceImages: [reference],
     });
 
-    await this.testInfo.attach(`bini reference verdict – ${productName}`, {
+    await this.keep(`bini reference verdict – ${productName}`, {
       body: JSON.stringify(verdict, null, 2),
       contentType: 'application/json',
     });
@@ -117,7 +136,7 @@ export class Bini {
   async inspectProductCard(card: ProductCardComponent, expectedProductName: string): Promise<ProductImageVerdict> {
     await card.image.scrollIntoViewIfNeeded();
     const screenshot = await card.root.screenshot({ animations: 'disabled' });
-    await this.testInfo.attach(`bini input – ${expectedProductName}`, { body: screenshot, contentType: 'image/png' });
+    await this.keep(`bini input – ${expectedProductName}`, { body: screenshot, contentType: 'image/png' });
 
     const verdict = await analyzeImages({
       schema: ProductImageVerdictSchema,
@@ -127,7 +146,7 @@ export class Bini {
       images: [`data:image/png;base64,${screenshot.toString('base64')}`],
     });
 
-    await this.testInfo.attach(`bini verdict – ${expectedProductName}`, {
+    await this.keep(`bini verdict – ${expectedProductName}`, {
       body: JSON.stringify(verdict, null, 2),
       contentType: 'application/json',
     });
@@ -141,13 +160,13 @@ export class Bini {
   async explore(page: Page, goal: string, { maxSteps = 15 }: ExploreOptions = {}): Promise<ExplorationVerdict> {
     const onStep = async (step: AgentStep): Promise<void> => {
       const log = step.toolCalls.map(({ name, args, output, failed }) => ({ name, args, failed, result: output.text }));
-      await this.testInfo.attach(`bini step ${step.step}`, {
+      await this.keep(`bini step ${step.step}`, {
         body: JSON.stringify(log, null, 2),
         contentType: 'application/json',
       });
       for (const [index, image] of step.toolCalls.flatMap((call) => call.output.images ?? []).entries()) {
         const body = Buffer.from(image.slice(image.indexOf(',') + 1), 'base64');
-        await this.testInfo.attach(`bini step ${step.step} screenshot ${index + 1}`, {
+        await this.keep(`bini step ${step.step} screenshot ${index + 1}`, {
           body,
           contentType: 'image/png',
         });
@@ -164,7 +183,7 @@ export class Bini {
       onStep,
     });
 
-    await this.testInfo.attach('bini exploration verdict', {
+    await this.keep('bini exploration verdict', {
       body: JSON.stringify(output, null, 2),
       contentType: 'application/json',
     });
