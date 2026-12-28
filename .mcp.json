@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.87",
+        "--isolated",
+        "--viewport-size",
+        "1280x720",
+        "--output-dir",
+        "docs/evidence/takeoff"
+      ]
+    }
+  }
+}

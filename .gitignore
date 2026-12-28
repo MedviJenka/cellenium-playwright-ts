@@ -4,6 +4,7 @@
 !.github
 !.gitignore
 !.env.example
+!.mcp.json
 !.prettierrc.json
 !.prettierignore
 node_modules/

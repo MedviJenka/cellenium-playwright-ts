@@ -241,11 +241,24 @@ PRD → test specification → UI locators → test writer → executor → eval
 
 `artifact` orchestrates the complete pipeline and repeats only the affected downstream stages when evaluation finds a defect.
 
+`takeoff` does everything in one command, starting from a PRD:
+
+```text
+PRD → explore the live site and find bugs → test plan → locators → tests → execute → evaluate → report
+```
+
+```text
+/cellenium:takeoff docs/prd/checkout.md https://staging.example.com
+```
+
+It opens a real browser through the Playwright MCP server in `.mcp.json` (approve it when Claude Code asks). When the MCP is not available, it falls back to Browser MCP or to plain Playwright scripts. Verified bugs go into `BUGS.md` with a regression test each. Every run writes `requirements.md`, `exploration.md`, `test-plan.md` and `report.md` to `docs/takeoff/<date>-<feature>/`, and screenshots to `docs/evidence/takeoff/`.
+
 `web` is a report-only exploratory entry point. Verified findings become regression candidates for `test-spec`; it does not modify application code.
 
 Run Claude Code from the repository and invoke either the complete pipeline or an individual stage:
 
 ```text
+/cellenium:takeoff
 /cellenium:web
 /cellenium:artifact
 /cellenium:prd-reader
