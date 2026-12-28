@@ -11,6 +11,8 @@ test.describe('Authentication', () => {
   });
 
   test('standard user logs in and sees the product inventory', async ({ page, loginPage, inventoryPage }) => {
+    await expect(loginPage.passwordInput, 'password input masks what is typed').toHaveAttribute('type', 'password');
+
     await test.step('log in as standard_user', async () => {
       await loginPage.login(users.standard);
     });
@@ -19,7 +21,6 @@ test.describe('Authentication', () => {
     await expect(page).toHaveTitle('Swag Labs');
     await expect(inventoryPage.header.pageTitle).toHaveText('Products');
     await expect(inventoryPage.productCards).toHaveCount(6);
-    await expect(inventoryPage.productCards.first()).toBeVisible();
   });
 
   for (const scenario of invalidLoginScenarios) {

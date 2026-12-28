@@ -12,7 +12,7 @@ test.describe('Security: login form input handling @security', () => {
   });
 
   for (const payload of loginInjectionPayloads) {
-    test(`${payload.description} in both fields is rejected and never executed`, async ({ page, loginPage }) => {
+    test(`login with ${payload.description} is rejected and kept as plain text`, async ({ page, loginPage }) => {
       const dialogs: string[] = [];
       page.on('dialog', (dialog) => {
         dialogs.push(dialog.message());
@@ -29,10 +29,6 @@ test.describe('Security: login form input handling @security', () => {
       expect(dialogs).toEqual([]);
     });
   }
-
-  test('password field masks its input', async ({ loginPage }) => {
-    await expect(loginPage.passwordInput).toHaveAttribute('type', 'password');
-  });
 
   test('usernames are case-sensitive', async ({ page, loginPage }) => {
     await loginPage.login({ username: users.standard.username.toUpperCase(), password: users.standard.password });

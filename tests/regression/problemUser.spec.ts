@@ -15,21 +15,27 @@ test.beforeEach(async ({ inventoryPage }) => {
 });
 
 test.describe('problem_user product cards @known-defect', () => {
-  for (const productName of catalogProductNames) {
-    test(
-      `"${productName}" shows the same image as for standard_user`,
-      knownDefect('BUG-001', 'wrong product images'),
-      async ({ inventoryPage, sessionFor }) => {
-        const standardInventory = new InventoryPage(await sessionFor('standard'));
-        await standardInventory.goto();
+  test(
+    'every product shows the same image as for standard_user',
+    knownDefect('BUG-001', 'wrong product images'),
+    async ({ inventoryPage, sessionFor }) => {
+      const standardInventory = new InventoryPage(await sessionFor('standard'));
+      await standardInventory.goto();
+
+      for (const productName of catalogProductNames) {
         const standardImage = standardInventory.productCard(productName).image;
         await expect(standardImage).toHaveAttribute('src', /\.jpg$/);
         const expectedSource = String(await standardImage.getAttribute('src'));
 
-        await expect(inventoryPage.productCard(productName).image).toHaveAttribute('src', expectedSource);
-      },
-    );
+        await expect
+          .soft(inventoryPage.productCard(productName).image, `image of "${productName}"`)
+          .toHaveAttribute('src', expectedSource);
+      }
+    },
+  );
 
+  // One test per product: every add must start from an empty cart, so the badge shows 1.
+  for (const productName of catalogProductNames) {
     test(
       `"${productName}" can be added to the cart`,
       knownDefect('BUG-002', 'add to cart ignored'),
@@ -40,18 +46,25 @@ test.describe('problem_user product cards @known-defect', () => {
         await expect(inventoryPage.header.cartBadge).toHaveText('1');
       },
     );
-
-    test(
-      `"${productName}" title opens its own details page`,
-      knownDefect('BUG-006', 'wrong details page'),
-      async ({ page, inventoryPage }) => {
-        await inventoryPage.productCard(productName).openDetails();
-
-        await expect(page).toHaveURL(/inventory-item\.html\?id=\d+/);
-        await expect(page.getByTestId('inventory-item-name')).toHaveText(productName);
-      },
-    );
   }
+
+  test(
+    'every product title opens its own details page',
+    knownDefect('BUG-006', 'wrong details page'),
+    async ({ page, inventoryPage }) => {
+      for (const productName of catalogProductNames) {
+        await test.step(`open the details of "${productName}"`, async () => {
+          await inventoryPage.goto();
+          await inventoryPage.productCard(productName).openDetails();
+
+          await expect(page).toHaveURL(/inventory-item\.html\?id=\d+/);
+          await expect
+            .soft(page.getByTestId('inventory-item-name'), `details page of "${productName}"`)
+            .toHaveText(productName);
+        });
+      }
+    },
+  );
 });
 
 test.describe('problem_user cart, sorting and checkout @known-defect', () => {

@@ -1,4 +1,9 @@
-import { checkoutCustomer, ORDER_CONFIRMATION, productsToPurchase } from '../../src/data/checkoutData.js';
+import {
+  checkoutCustomer,
+  ORDER_CONFIRMATION,
+  productsToPurchase,
+  TAX_RATE_PERCENT,
+} from '../../src/data/checkoutData.js';
 import { expect, test } from '../../src/fixtures/test.fixture.js';
 import { sumCents } from '../../src/utils/priceUtils.js';
 
@@ -40,7 +45,7 @@ test.describe('Checkout', () => {
     expect(await checkoutOverviewPage.readItemTotalCents()).toBe(expectedItemTotalCents);
 
     const taxCents = await checkoutOverviewPage.readTaxCents();
-    expect(taxCents).toBeGreaterThan(0);
+    expect(taxCents).toBe(Math.round((expectedItemTotalCents * TAX_RATE_PERCENT) / 100));
     expect(await checkoutOverviewPage.readTotalCents()).toBe(expectedItemTotalCents + taxCents);
 
     await test.step('complete the purchase', async () => {

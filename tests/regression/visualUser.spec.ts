@@ -34,49 +34,73 @@ async function boxOf(locator: Locator, what: string): Promise<{ x: number; y: nu
   return box;
 }
 
+type Box = Awaited<ReturnType<typeof boxOf>>;
+
+/** True when `inner` lies completely within `outer`. */
+function isInside(inner: Box, outer: Box): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+
 test.describe('visual_user product cards @known-defect', () => {
-  for (const productName of catalogProductNames) {
-    test(
-      `"${productName}" shows the same image as for standard_user`,
-      knownDefect('BUG-007', 'backpack shows dog photo'),
-      async ({ inventoryPage, sessionFor }) => {
-        const standard = await standardInventory(sessionFor);
+  test(
+    'every product shows the same image as for standard_user',
+    knownDefect('BUG-007', 'backpack shows dog photo'),
+    async ({ inventoryPage, sessionFor }) => {
+      const standard = await standardInventory(sessionFor);
+
+      for (const productName of catalogProductNames) {
         const standardImage = standard.productCard(productName).image;
         await expect(standardImage).toHaveAttribute('src', /\.jpg$/);
         const expectedSource = String(await standardImage.getAttribute('src'));
 
-        await expect(inventoryPage.productCard(productName).image).toHaveAttribute('src', expectedSource);
-      },
-    );
+        await expect
+          .soft(inventoryPage.productCard(productName).image, `image of "${productName}"`)
+          .toHaveAttribute('src', expectedSource);
+      }
+    },
+  );
 
-    test(
-      `"${productName}" keeps its button inside the card`,
-      knownDefect('BUG-013', 'button outside its card'),
-      async ({ inventoryPage }) => {
+  test(
+    'every product keeps its button inside its card',
+    knownDefect('BUG-013', 'button outside its card'),
+    async ({ inventoryPage }) => {
+      for (const productName of catalogProductNames) {
         const card = inventoryPage.productCard(productName);
-        const cardBox = await boxOf(card.root, 'card');
-        const buttonBox = await boxOf(card.actionButton, 'button');
+        const cardBox = await boxOf(card.root, `card of "${productName}"`);
+        const buttonBox = await boxOf(card.actionButton, `button of "${productName}"`);
 
-        expect(buttonBox.x).toBeGreaterThanOrEqual(cardBox.x);
-        expect(buttonBox.y).toBeGreaterThanOrEqual(cardBox.y);
-        expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
-        expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(cardBox.y + cardBox.height);
-      },
-    );
+        expect
+          .soft(
+            isInside(buttonBox, cardBox),
+            `button of "${productName}" ${JSON.stringify(buttonBox)} in card ${JSON.stringify(cardBox)}`,
+          )
+          .toBe(true);
+      }
+    },
+  );
 
-    test(
-      `"${productName}" name is aligned as for standard_user`,
-      knownDefect('BUG-014', 'right-aligned product names'),
-      async ({ inventoryPage, sessionFor }) => {
-        const standard = await standardInventory(sessionFor);
+  test(
+    'every product name is aligned as for standard_user',
+    knownDefect('BUG-014', 'right-aligned product names'),
+    async ({ inventoryPage, sessionFor }) => {
+      const standard = await standardInventory(sessionFor);
+
+      for (const productName of catalogProductNames) {
         const standardAlign = await standard
           .productCard(productName)
           .name.evaluate((element) => getComputedStyle(element).textAlign);
 
-        await expect(inventoryPage.productCard(productName).name).toHaveCSS('text-align', standardAlign);
-      },
-    );
-  }
+        await expect
+          .soft(inventoryPage.productCard(productName).name, `name of "${productName}"`)
+          .toHaveCSS('text-align', standardAlign);
+      }
+    },
+  );
 });
 
 test.describe('visual_user prices, sorting and header @known-defect', () => {

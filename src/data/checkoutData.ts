@@ -14,3 +14,6 @@ export const productsToPurchase: readonly ProductName[] = [
 ];
 
 export const ORDER_CONFIRMATION = 'Thank you for your order!';
+
+/** SauceDemo charges a flat 8 % tax on the item total. */
+export const TAX_RATE_PERCENT = 8;
