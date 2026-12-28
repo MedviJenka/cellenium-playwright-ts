@@ -1,12 +1,12 @@
 ---
 name: test-spec
-description: Convert product requirements and technical specifications into a traceable pytest test specification. Use after PRD analysis or when API, behavior, schema, or acceptance specifications need concrete test cases before implementation.
+description: Convert product requirements and technical specifications into a traceable Playwright Test specification. Use after PRD analysis or when API, behavior, schema, or acceptance specifications need concrete test cases before implementation.
 disable-model-invocation: true
 ---
 
 # Test Specification
 
-Design the smallest complete pytest test set that proves the requested behavior. This is the second TestFlow stage.
+Design the smallest complete Playwright Test set that proves the requested behavior. This is the second TestFlow stage.
 
 ## Inputs
 
@@ -22,7 +22,7 @@ When sources disagree, preserve the higher-authority product contract and report
 ## Process
 
 1. **Inspect existing test conventions**
-   - Locate pytest configuration, `conftest.py`, fixtures, factories, markers, plugins, and nearby tests.
+   - Locate `playwright.config.ts` (projects, `testDir`, `use`), fixture modules (`test.extend`), factories, tags, page-object classes (`src/pages`, `src/components`), the YAML locator files, and nearby specs. Note which element pattern each target screen uses.
    - Reuse established file placement, naming, fixture scope, async style, and assertion patterns.
    - Do not introduce a second testing convention.
 
@@ -43,7 +43,7 @@ When sources disagree, preserve the higher-authority product contract and report
 
 4. **Design deterministic setup**
    - Use existing fixtures first.
-   - Prefer `tmp_path`, `monkeypatch`, `capsys`, `caplog`, `freezegun`, or repository equivalents over global state and real delays.
+   - Prefer `testInfo.outputPath()`, fixture options (`test.use`), injected writers, `page.clock`, `page.route`, or repository equivalents over global state and real delays.
    - Mock network, clock, randomness, process, and third-party boundaries; do not mock the unit under test or its private methods.
    - Name required environment, credentials, browser, database, or service dependencies explicitly.
 
@@ -59,7 +59,7 @@ Assign stable IDs: `TST-001`, `TST-002`, and so on.
 | Test ID | Requirement IDs | Layer | Scenario | Setup | Action | Expected result | Fixtures/mocks |
 |---|---|---|---|---|---|---|---|
 
-For parameterized cases, list the complete input/output table rather than describing it as “various inputs.”
+For data-driven cases, list the complete input/output table rather than describing it as “various inputs.”
 
 ## Required output
 
@@ -77,7 +77,7 @@ List the exact test files to create or modify and the existing fixtures to reuse
 
 ### Environment contract
 
-List commands, markers, variables, services, browsers, and credentials needed to collect and execute the tests. Separate required dependencies from optional integration dependencies.
+List commands, projects, tags, variables, services, browsers, and credentials needed to list and execute the tests. Separate required dependencies from optional integration dependencies.
 
 ### Traceability
 

@@ -1,6 +1,6 @@
 ---
 name: web
-description: Explore a live web application like a user to discover, reproduce, and document potential functional, UX, visual, accessibility, console, and network bugs. Use for exploratory web QA before writing pytest or Playwright regression tests.
+description: Explore a live web application like a user to discover, reproduce, and document potential functional, UX, visual, accessibility, console, and network bugs. Use for exploratory web QA before writing Playwright regression tests.
 disable-model-invocation: true
 ---
 
@@ -192,4 +192,4 @@ Exploration is complete only when:
 - every reported bug was reproduced and has sufficient evidence;
 - unconfirmed observations are not mixed with verified defects;
 - destructive or sensitive actions stayed within the authorized boundary;
-- findings can be handed directly to `test-spec` for pytest or Playwright regression coverage.
+- findings can be handed directly to `test-spec` for Playwright regression coverage.

@@ -1,6 +1,6 @@
 ---
 name: evaluator
-description: Evaluate pytest tests against requirements, specifications, implementation contracts, and execution evidence.
+description: Evaluate Playwright Test tests against requirements, specifications, implementation contracts, and execution evidence.
 argument-hint: <requirements, tests, and execution results>
 command: /cellenium:evaluator
 ---

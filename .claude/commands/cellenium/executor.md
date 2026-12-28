@@ -1,7 +1,7 @@
 ---
 name: executor
-description: Run repository-native pytest commands, preserve exact evidence, and classify collection, environment, test, and product failures.
-argument-hint: <test paths, node IDs, or markers>
+description: Run repository-native Playwright Test commands, preserve exact evidence, and classify listing, environment, test, and product failures.
+argument-hint: <test files, file:line locations, titles, tags, or projects>
 command: /cellenium:executor
 ---
 

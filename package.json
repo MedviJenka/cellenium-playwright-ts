@@ -1,0 +1,77 @@
+{
+  "name": "cellenium",
+  "version": "0.5.0",
+  "description": "Playwright browser automation with a YAML Page Object Model and AI vision analysis",
+  "license": "ISC",
+  "author": "Jenia Petrusenko",
+  "homepage": "https://github.com/MedviJenka/cellenium-playwright",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "cellenium": "dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fixtures": {
+      "types": "./dist/fixtures.d.ts",
+      "default": "./dist/fixtures.js"
+    }
+  },
+  "files": [
+    "dist",
+    "templates",
+    ".claude/commands/cellenium",
+    ".claude/skills/cellenium"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test --project=chromium --project=firefox --project=api",
+    "test:all": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:debug": "playwright test --project=chromium --debug",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:api": "playwright test --project=api",
+    "test:security": "playwright test --project=chromium --project=firefox tests/security",
+    "test:visual": "playwright test --project=visual-chromium --project=visual-firefox",
+    "test:visual:update": "playwright test --project=visual-chromium --project=visual-firefox --update-snapshots",
+    "test:regression": "playwright test --project=regression",
+    "test:bini": "playwright test --project=bini",
+    "test:unit": "playwright test --project=unit",
+    "report": "playwright show-report",
+    "lint": "eslint src/pages src/components src/fixtures src/data src/models src/utils src/bini tests/auth.setup.ts tests/authentication tests/inventory tests/cart tests/checkout tests/security tests/visual tests/vision tests/regression tests/api playwright.config.ts eslint.config.js",
+    "lint:fix": "eslint --fix src/pages src/components src/fixtures src/data src/models src/utils src/bini tests/auth.setup.ts tests/authentication tests/inventory tests/cart tests/checkout tests/security tests/visual tests/vision tests/regression tests/api playwright.config.ts eslint.config.js",
+    "format": "prettier --write src/pages src/components src/fixtures src/data src/models src/utils src/bini tests/auth.setup.ts tests/authentication tests/inventory tests/cart tests/checkout tests/security tests/visual tests/vision tests/regression tests/api playwright.config.ts eslint.config.js",
+    "format:check": "prettier --check src/pages src/components src/fixtures src/data src/models src/utils src/bini tests/auth.setup.ts tests/authentication tests/inventory tests/cart tests/checkout tests/security tests/visual tests/vision tests/regression tests/api playwright.config.ts eslint.config.js",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "openai": "^7.82.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.50"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts"
+}

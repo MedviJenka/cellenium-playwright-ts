@@ -1,13 +1,17 @@
 .env
 .*
 !.claude
+!.github
+!.gitignore
 !.env.example
-data/
-allure-results/
-allure-report/
-*.egg-info/
+!.prettierrc.json
+!.prettierignore
+node_modules/
 dist/
-credentials.json
-__pycache__/
-*.pyc
-.gstack/
+/data/
+test-results/
+playwright-report/
+blob-report/
+
+# Playwright storage state written by tests/auth.setup.ts - never commit
+.auth/

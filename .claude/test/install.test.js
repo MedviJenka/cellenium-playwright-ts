@@ -7,7 +7,6 @@ const path = require('node:path');
 const test = require('node:test');
 
 const PACKAGE_ROOT = path.resolve(__dirname, '..');
-const REPO_ROOT = path.resolve(PACKAGE_ROOT, '..');
 const FEATURE = 'checklist';
 // Each skill is independent; fordec is one of them, not a parent of the rest.
 const SKILLS = [
@@ -24,19 +23,18 @@ function makeTempDir(t) {
   return directory;
 }
 
-test('plugin manifest exposes all four independent checklist skills', () => {
-  const manifest = JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, '.claude-plugin', 'plugin.json'), 'utf8'),
-  );
-  const packageJson = JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'),
-  );
-
-  assert.equal(manifest.name, 'checklist');
-  assert.equal(manifest.version, packageJson.version);
+test('every checklist skill exists and matches the copy the cellenium commands load', () => {
+  // /cellenium:checklist:* and `cellenium claude` read skills/cellenium/; the standalone
+  // installer reads skills/checklist/. The two copies must not drift apart.
   for (const { relPath } of SKILLS) {
-    assert.ok(
-      fs.existsSync(path.join(PACKAGE_ROOT, 'skills', FEATURE, relPath, 'SKILL.md')),
+    const standalone = path.join(PACKAGE_ROOT, 'skills', FEATURE, relPath, 'SKILL.md');
+    const cellenium = path.join(PACKAGE_ROOT, 'skills', 'cellenium', relPath, 'SKILL.md');
+    assert.ok(fs.existsSync(standalone), `missing ${standalone}`);
+    const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(
+      read(cellenium),
+      read(standalone),
+      `${relPath}: skills/cellenium and skills/${FEATURE} differ`,
     );
   }
 });
