@@ -14,9 +14,9 @@ Purpose: prove the system is healthy and ready to build tests before any test is
 
 ## How to run
 
-Check every item from fresh command output and observed files. Memory and phrases such as "should be installed" are not evidence. Discover the real commands from the repository (`pyproject.toml`, `uv.lock`, CI workflow, README) before running them.
+Check every item from fresh command output and observed files. Memory and phrases such as "should be installed" are not evidence. Discover the real commands from the repository (`package.json` scripts, the lockfile, `playwright.config.ts`, CI workflow, README) before running them.
 
-Do not fix anything silently. For each FAIL, give the exact fix command or action. Run only non-destructive setup (for example `uv sync --frozen` or `playwright install chromium`) when the user agrees. Never print secret values. Report only whether a secret is present and valid.
+Do not fix anything silently. For each FAIL, give the exact fix command or action. Run only non-destructive setup (for example `npm ci` or `npx playwright install chromium`) when the user agrees. Never print secret values. Report only whether a secret is present and valid.
 
 ## 1. Repository
 
@@ -25,31 +25,31 @@ Do not fix anything silently. For each FAIL, give the exact fix command or actio
 
 ## 2. Toolchain and dependencies
 
-3. **Python:** confirm the active interpreter matches the version `pyproject.toml` requires.
-4. **Locked dependencies:** confirm the lockfile and environment agree (for example `uv sync --frozen` succeeds with no changes) and that `pytest`, its plugins (such as `pytest-xdist`), and `playwright` import.
+3. **Node:** confirm the active Node version satisfies `engines.node` in `package.json`.
+4. **Locked dependencies:** confirm the lockfile and `node_modules` agree (for example `npm ci` succeeds, or `npm ls --depth=0` reports no missing or invalid packages) and that `@playwright/test` resolves (`npx playwright --version`).
 5. **Browsers:** confirm the required Playwright browser is installed and launches. Run a headless launch smoke check, not just a file lookup.
 
 ## 3. Configuration and secrets
 
 6. **Environment variables:** confirm `.env` exists and that every variable the settings contract requires is set and non-empty. List names only.
-7. **Credentials:** confirm required credential files (such as `credentials.json`) exist, parse, and contain the expected fields. Confirm they are ignored by Git.
-8. **Settings import:** import the settings module and confirm validation passes with no missing or malformed fields.
+7. **Credentials:** confirm any required credential files exist, parse, and contain the expected fields. Confirm they and `.env` are ignored by Git.
+8. **Settings load:** load the settings (in a cellenium project, `npx cellenium doctor --skip-browser`) and confirm validation passes with no missing or malformed values.
 
 ## 4. External services
 
 9. **Application under test:** confirm the target URL or service responds with the expected page or status from this machine.
-10. **Locator source:** for UI work, confirm the Google Sheet is reachable with the service account and that every worksheet/screen required by the target flow can be read directly.
+10. **Locator source:** for UI work, identify whether each screen the target flow needs uses page-object classes (`src/pages`, `src/components`) or YAML locator files. Page objects must type-check. A YAML screen needs `locators/<Screen>.yaml` with the exact screen name and case, and every file must validate (`npx cellenium doctor --skip-browser`).
 11. **AI and model services:** when vision or LLM components are used, confirm the configured model and API key work with a minimal call.
 
 ## 5. Test infrastructure
 
-12. **Collection:** `pytest --collect-only` completes with zero import, syntax, or fixture errors.
-13. **Fixtures and engine:** shared fixtures and `conftest.py` import, and a browser session can be opened and torn down cleanly with no leaked processes.
+12. **Listing:** `npx playwright test --list` completes with zero import, syntax, or fixture errors, and `npx tsc --noEmit` passes when the repository type-checks its tests.
+13. **Fixtures and engine:** shared fixture modules (`test.extend`) load, and a browser session can be opened and torn down cleanly with no leaked processes.
 14. **Output paths:** screenshot, report, and artifact directories exist and are writable.
 
 ## 6. Baseline
 
-15. **Lint:** run the blocking CI lint command and report the result.
+15. **Lint and types:** run the blocking CI lint or type-check command (for example `npm run typecheck`) and report the result.
 16. **Existing suite:** run the existing tests and record every pre-existing failure with its cause. New failures must be distinguishable from this baseline later.
 
 ## 7. Inputs for building tests

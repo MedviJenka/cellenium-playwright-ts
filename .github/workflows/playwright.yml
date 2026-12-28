@@ -1,0 +1,141 @@
+name: Playwright SauceDemo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Generate Linux visual baselines and upload them as an artifact
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  quality:
+    name: Typecheck, lint, API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - name: API tests
+        run: npm run test:api
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: report-api
+          path: playwright-report/
+          retention-days: 14
+
+  e2e:
+    name: E2E (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install ${{ matrix.browser }} with system dependencies
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      # The step fails when any test fails; reports are uploaded afterwards without masking that status.
+      - name: Run functional and security tests
+        run: npx playwright test --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: failure-artifacts-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 14
+
+  visual:
+    name: Visual (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Generate Linux baselines
+        if: ${{ inputs.update_snapshots }}
+        run: npx playwright test --project=visual-${{ matrix.browser }} --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_snapshots }}
+        with:
+          name: linux-baselines-${{ matrix.browser }}
+          path: tests/visual/**/*-linux.png
+      # Baselines are OS-specific; compare only once Linux baselines are committed.
+      - name: Compare against baselines
+        if: ${{ !inputs.update_snapshots && hashFiles(format('tests/visual/**/*-visual-{0}-linux.png', matrix.browser)) != '' }}
+        run: npx playwright test --project=visual-${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: visual-diff-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 14
+
+  known-defects:
+    name: Known defects (expected to fail)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # These tests assert correct behaviour against known application bugs (BUGS.md), so they fail today.
+    # They are reported, not gating; a test turning green means a bug was fixed and BUGS.md needs updating.
+    continue-on-error: true
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run regression and bini suites
+        run: npx playwright test --project=regression --project=bini
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: report-known-defects
+          path: playwright-report/
+          retention-days: 14

@@ -1,0 +1,1038 @@
+{
+  "startedAt": "2026-12-28T12:17:19.174Z",
+  "environment": {
+    "baseURL": "https://www.saucedemo.com",
+    "browser": "chromium",
+    "os": "win32"
+  },
+  "http": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/inventory.html",
+      "status": 404
+    },
+    {
+      "path": "/cart.html",
+      "status": 404
+    },
+    {
+      "path": "/checkout-step-one.html",
+      "status": 404
+    },
+    {
+      "path": "/nope.html",
+      "status": 404
+    }
+  ],
+  "users": {
+    "standard_user": {
+      "console": [
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        }
+      ],
+      "network": [
+        {
+          "url": "https://events.backtrace.io/api/unique-events/submit?universe=UNIVERSE&token=TOKEN",
+          "status": 401
+        },
+        {
+          "url": "https://events.backtrace.io/api/summed-events/submit?universe=UNIVERSE&token=TOKEN",
+          "status": 401
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-28T12:17:21.774Z",
+          "name": "inventory loaded",
+          "viewport": "1280x720",
+          "cartIcon": {
+            "x": 1220,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          "cards": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99",
+              "image": "sauce-backpack-1200x1500-CjRW-Djj.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99",
+              "image": "bike-light-1200x1500-DxcZRFOA.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 1135,
+              "cardRight": 1170
+            },
+            {
+              "name": "Sauce Labs Bolt T-Shirt",
+              "price": "$15.99",
+              "image": "bolt-shirt-1200x1500-mR0ldpVS.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99",
+              "image": "sauce-pullover-1200x1500-BfbI-PSd.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 1135,
+              "cardRight": 1170
+            },
+            {
+              "name": "Sauce Labs Onesie",
+              "price": "$7.99",
+              "image": "red-onesie-1200x1500-BrSuq0ic.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Test.allTheThings() T-Shirt (Red)",
+              "price": "$15.99",
+              "image": "red-tatt-1200x1500-E-qp6aYf.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 1135,
+              "cardRight": 1170
+            }
+          ],
+          "malformedPrices": []
+        },
+        {
+          "at": "2026-12-28T12:17:23.465Z",
+          "name": "10 reloads",
+          "prices": [
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ],
+            [
+              "$29.99",
+              "$9.99",
+              "$15.99",
+              "$49.99",
+              "$7.99",
+              "$15.99"
+            ]
+          ],
+          "malformed": [],
+          "cartIcon": {
+            "x": 1220,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          }
+        },
+        {
+          "at": "2026-12-28T12:17:23.493Z",
+          "name": "sort Price (low to high)",
+          "result": [
+            "Sauce Labs Onesie $7.99",
+            "Sauce Labs Bike Light $9.99",
+            "Sauce Labs Bolt T-Shirt $15.99",
+            "Test.allTheThings() T-Shirt (Red) $15.99",
+            "Sauce Labs Backpack $29.99",
+            "Sauce Labs Fleece Jacket $49.99"
+          ],
+          "shownPricesAscending": true
+        },
+        {
+          "at": "2026-12-28T12:17:23.661Z",
+          "name": "add 3 products",
+          "seen": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99"
+            }
+          ],
+          "badge": "3"
+        },
+        {
+          "at": "2026-12-28T12:17:23.743Z",
+          "name": "cart page",
+          "url": "https://www.saucedemo.com/cart.html",
+          "items": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-28T12:17:23.942Z",
+          "name": "checkout overview (Finish not clicked)",
+          "url": "https://www.saucedemo.com/checkout-step-two.html",
+          "items": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99"
+            }
+          ],
+          "itemTotal": "Item total: $89.97",
+          "tax": "Tax: $7.20",
+          "total": "Total: $97.17",
+          "sumOfSeenInventoryPrices": "$89.97"
+        },
+        {
+          "at": "2026-12-28T12:17:24.145Z",
+          "name": "Sauce Labs Backpack",
+          "price": "$29.99",
+          "image": "sauce-backpack-1200x1500-CjRW-Djj.jpg"
+        },
+        {
+          "at": "2026-12-28T12:17:24.338Z",
+          "name": "keyboard Tab order",
+          "focus": [
+            "react-burger-menu-btn",
+            "product-sort-container",
+            "item-4-img-link",
+            "item-4-title-link",
+            "remove-sauce-labs-backpack",
+            "item-0-img-link"
+          ]
+        },
+        {
+          "at": "2026-12-28T12:17:24.692Z",
+          "name": "mobile 390x844",
+          "cartIcon": {
+            "x": 330,
+            "y": 10,
+            "w": 40,
+            "h": 40
+          },
+          "scrollWidth": 390
+        },
+        {
+          "at": "2026-12-28T12:17:24.701Z",
+          "name": "reset app state"
+        }
+      ]
+    },
+    "visual_user": {
+      "console": [
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 ()",
+          "url": "https://www.saucedemo.com/inventory.html"
+        },
+        {
+          "type": "error",
+          "text": "Permissions policy violation: unload is not allowed in this document.",
+          "url": "https://www.saucedemo.com/inventory.html"
+        }
+      ],
+      "network": [
+        {
+          "url": "https://events.backtrace.io/api/summed-events/submit?universe=UNIVERSE&token=TOKEN",
+          "status": 401
+        },
+        {
+          "url": "https://events.backtrace.io/api/unique-events/submit?universe=UNIVERSE&token=TOKEN",
+          "status": 401
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/assets/sauce-backpack-1200x1500-CjRW-Djj.jpg",
+          "error": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory-item.html?id=4",
+          "status": 404
+        },
+        {
+          "url": "https://www.saucedemo.com/inventory.html",
+          "status": 404
+        }
+      ],
+      "steps": [
+        {
+          "at": "2026-12-28T12:17:26.853Z",
+          "name": "inventory loaded",
+          "viewport": "1280x720",
+          "cartIcon": {
+            "x": 1034,
+            "y": 39,
+            "w": 42,
+            "h": 42
+          },
+          "cards": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$22.62",
+              "image": "sl-404-Cq1a9k9X.jpg",
+              "imageSize": [
+                262,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$86.82",
+              "image": "bike-light-1200x1500-DxcZRFOA.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 1135,
+              "cardRight": 1170
+            },
+            {
+              "name": "Sauce Labs Bolt T-Shirt",
+              "price": "$54.73",
+              "image": "bolt-shirt-1200x1500-mR0ldpVS.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "right",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$29.23",
+              "image": "sauce-pullover-1200x1500-BfbI-PSd.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "right",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 1135,
+              "cardRight": 1170
+            },
+            {
+              "name": "Sauce Labs Onesie",
+              "price": "$80.1",
+              "image": "red-onesie-1200x1500-BrSuq0ic.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory ",
+              "buttonRight": 580,
+              "cardRight": 615
+            },
+            {
+              "name": "Test.allTheThings() T-Shirt (Red)",
+              "price": "$26.89",
+              "image": "red-tatt-1200x1500-E-qp6aYf.jpg",
+              "imageSize": [
+                159,
+                238
+              ],
+              "nameAlign": "start",
+              "button": "Add to cart",
+              "buttonClass": "btn btn_primary btn_small btn_inventory btn_inventory_misaligned",
+              "buttonRight": 1189,
+              "cardRight": 1170
+            }
+          ],
+          "malformedPrices": [
+            "$80.1"
+          ]
+        },
+        {
+          "at": "2026-12-28T12:17:28.548Z",
+          "name": "10 reloads",
+          "prices": [
+            [
+              "$87.81",
+              "$76.75",
+              "$34.99",
+              "$6.48",
+              "$57.41",
+              "$90.43"
+            ],
+            [
+              "$56.65",
+              "$95.51",
+              "$57.54",
+              "$73.43",
+              "$77.27",
+              "$23.64"
+            ],
+            [
+              "$71.34",
+              "$83.78",
+              "$33.22",
+              "$5.63",
+              "$18.65",
+              "$82.5"
+            ],
+            [
+              "$65.67",
+              "$55.78",
+              "$27.9",
+              "$45.78",
+              "$51.31",
+              "$99.34"
+            ],
+            [
+              "$89.64",
+              "$48.49",
+              "$51.28",
+              "$3.9",
+              "$75.04",
+              "$4.13"
+            ],
+            [
+              "$52.15",
+              "$75.69",
+              "$33.84",
+              "$39.21",
+              "$85.58",
+              "$24.83"
+            ],
+            [
+              "$63.89",
+              "$51.25",
+              "$76.11",
+              "$67.91",
+              "$48.04",
+              "$56.96"
+            ],
+            [
+              "$54.4",
+              "$18.49",
+              "$29.24",
+              "$15.74",
+              "$60.65",
+              "$39.03"
+            ],
+            [
+              "$5.49",
+              "$25.82",
+              "$89.34",
+              "$98.59",
+              "$73.07",
+              "$44.48"
+            ],
+            [
+              "$65.75",
+              "$60.28",
+              "$70.76",
+              "$57.42",
+              "$89.77",
+              "$95.76"
+            ]
+          ],
+          "malformed": [
+            "$82.5",
+            "$27.9",
+            "$3.9",
+            "$54.4"
+          ],
+          "cartIcon": {
+            "x": 1034,
+            "y": 39,
+            "w": 42,
+            "h": 42
+          }
+        },
+        {
+          "at": "2026-12-28T12:17:28.577Z",
+          "name": "sort Price (low to high)",
+          "result": [
+            "Sauce Labs Onesie $75.54",
+            "Sauce Labs Bike Light $57.3",
+            "Sauce Labs Bolt T-Shirt $29.11",
+            "Test.allTheThings() T-Shirt (Red) $20.49",
+            "Sauce Labs Backpack $94.54",
+            "Sauce Labs Fleece Jacket $87.4"
+          ],
+          "shownPricesAscending": false
+        },
+        {
+          "at": "2026-12-28T12:17:28.743Z",
+          "name": "add 3 products",
+          "seen": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$53.48"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$31.87"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$24.77"
+            }
+          ],
+          "badge": "3"
+        },
+        {
+          "at": "2026-12-28T12:17:28.825Z",
+          "name": "cart page",
+          "url": "https://www.saucedemo.com/cart.html",
+          "items": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99"
+            }
+          ]
+        },
+        {
+          "at": "2026-12-28T12:17:29.046Z",
+          "name": "checkout overview (Finish not clicked)",
+          "url": "https://www.saucedemo.com/checkout-step-two.html",
+          "items": [
+            {
+              "name": "Sauce Labs Backpack",
+              "price": "$29.99"
+            },
+            {
+              "name": "Sauce Labs Fleece Jacket",
+              "price": "$49.99"
+            },
+            {
+              "name": "Sauce Labs Bike Light",
+              "price": "$9.99"
+            }
+          ],
+          "itemTotal": "Item total: $89.97",
+          "tax": "Tax: $7.20",
+          "total": "Total: $97.17",
+          "sumOfSeenInventoryPrices": "$110.12"
+        },
+        {
+          "at": "2026-12-28T12:17:29.236Z",
+          "name": "Sauce Labs Backpack",
+          "price": "$29.99",
+          "image": "sauce-backpack-1200x1500-CjRW-Djj.jpg"
+        },
+        {
+          "at": "2026-12-28T12:17:29.432Z",
+          "name": "keyboard Tab order",
+          "focus": [
+            "react-burger-menu-btn",
+            "product-sort-container",
+            "item-4-img-link",
+            "item-4-title-link",
+            "remove-sauce-labs-backpack",
+            "item-0-img-link"
+          ]
+        },
+        {
+          "at": "2026-12-28T12:17:29.789Z",
+          "name": "mobile 390x844",
+          "cartIcon": {
+            "x": 144,
+            "y": 39,
+            "w": 42,
+            "h": 42
+          },
+          "scrollWidth": 390
+        },
+        {
+          "at": "2026-12-28T12:17:29.795Z",
+          "name": "reset app state"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-28T12:17:30.015Z"
+}

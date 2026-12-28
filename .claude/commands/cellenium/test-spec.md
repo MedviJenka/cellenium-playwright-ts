@@ -1,6 +1,6 @@
 ---
 name: test-spec
-description: Convert requirements and technical specifications into a complete, traceable pytest test specification.
+description: Convert requirements and technical specifications into a complete, traceable Playwright Test specification.
 argument-hint: <requirements/spec path and target>
 command: /cellenium:test-spec
 ---

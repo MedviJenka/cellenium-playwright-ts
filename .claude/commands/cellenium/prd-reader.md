@@ -1,6 +1,6 @@
 ---
 name: prd-reader
-description: Extract testable, traceable pytest requirements from a PRD, feature brief, ticket, or acceptance criteria.
+description: Extract testable, traceable requirements from a PRD, feature brief, ticket, or acceptance criteria.
 argument-hint: <PRD path, issue, or requirements>
 command: /cellenium:prd-reader
 ---

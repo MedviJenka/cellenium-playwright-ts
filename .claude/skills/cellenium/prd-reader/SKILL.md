@@ -1,6 +1,6 @@
 ---
 name: prd-reader
-description: Read a product requirements document and convert it into an evidence-backed, testable requirement matrix for pytest. Use when a PRD, feature brief, ticket, or acceptance-criteria document must be understood before test design.
+description: Read a product requirements document and convert it into an evidence-backed, testable requirement matrix for Playwright Test. Use when a PRD, feature brief, ticket, or acceptance-criteria document must be understood before test design.
 disable-model-invocation: true
 ---
 
@@ -83,4 +83,4 @@ The PRD analysis is complete only when:
 - no implementation detail has been promoted into product behavior;
 - downstream `test-spec` can design cases without rereading the PRD.
 
-Do not write pytest code in this stage. Hand the requirement matrix to `test-spec`.
+Do not write test code in this stage. Hand the requirement matrix to `test-spec`.

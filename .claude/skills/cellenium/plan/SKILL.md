@@ -18,7 +18,7 @@ Do not write a `plan.md` file. Do not implement anything while this skill is act
    - Output path: `.plans/<kebab-slug>.html` in the project root. Create `.plans/` if it does not exist.
    - Copy `template.html` from this skill folder to the output path. Do not rewrite the template.
    - Replace the single line `__PLAN_DATA__` with the plan JSON ([Schema](#schema)). In the JSON, write every `</` as `<\/`.
-   - Validate the JSON before you continue, for example: `python -c "import json,re,sys; s=open(sys.argv[1],encoding='utf-8').read(); json.loads(re.search(r'<script id=\"plan-data\"[^>]*>(.*?)</script>', s, re.S).group(1))" .plans/<slug>.html`.
+   - Validate the JSON before you continue, for example: `node -e "const s = require('fs').readFileSync(process.argv[1], 'utf8'); JSON.parse(s.match(/<script id=\"plan-data\"[^>]*>([\s\S]*?)<\/script>/)[1])" .plans/<slug>.html`.
 4. **Open the page.** Windows: `start "" ".plans\<slug>.html"`. macOS: `open`. Linux: `xdg-open`. If you cannot open it, give the path.
 5. **Stop and wait.** In chat, send only: the file path, the outcome sentence, the number of decisions, and this instruction: "Answer in the page, click **Respond**, and paste the text here." Do not repeat the plan in chat.
 

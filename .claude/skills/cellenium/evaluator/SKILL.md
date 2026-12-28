@@ -1,12 +1,12 @@
 ---
 name: evaluator
-description: Evaluate pytest tests against PRD requirements, test specifications, implementation behavior, and execution evidence. Use to find missing coverage, false-positive tests, brittleness, nondeterminism, or weak assertions before accepting a test suite.
+description: Evaluate Playwright Test tests against PRD requirements, test specifications, implementation behavior, and execution evidence. Use to find missing coverage, false-positive tests, brittleness, nondeterminism, or weak assertions before accepting a test suite.
 disable-model-invocation: true
 ---
 
 # Test Evaluator
 
-Decide whether the pytest tests genuinely prove the specified behavior. This is the fifth TestFlow stage. Passing tests are evidence, not automatic approval.
+Decide whether the tests genuinely prove the specified behavior. This is the fifth TestFlow stage. Passing tests are evidence, not automatic approval.
 
 ## Inputs
 
@@ -14,7 +14,7 @@ Require:
 
 - the `prd-reader` requirement matrix or equivalent acceptance criteria;
 - the `test-spec` case set and traceability map;
-- the written pytest files;
+- the written spec files;
 - `executor` commands, results, and failure classifications;
 - relevant public implementation contracts and changed production code.
 
@@ -23,7 +23,7 @@ If any input is unavailable, evaluate the reachable evidence and label the missi
 ## Review method
 
 1. **Verify traceability**
-   - Map every MUST `PRD-*` requirement to `TST-*` cases and concrete pytest node IDs.
+   - Map every MUST `PRD-*` requirement to `TST-*` cases and concrete tests (`file:line › title`).
    - Confirm each planned case was implemented and executed.
    - Flag tests that have no requirement or risk justification.
 
@@ -50,14 +50,15 @@ If any input is unavailable, evaluate the reachable evidence and label the missi
    - Tests are deterministic, isolated, order-independent, and full-suite safe.
    - Mocks replace external boundaries rather than internal collaborators.
    - Fixtures have narrow scope and clear ownership.
-   - Parameterization improves coverage without hiding scenarios.
+   - Data-driven case tables improve coverage without hiding scenarios.
+   - UI tests get elements from the repository's established element source (page-object `Locator` fields or logical names in the YAML Page Object Model), never from raw selectors inline in the spec, and use web-first assertions rather than one-shot checks.
    - Names explain condition and result.
    - Setup and helper complexity do not obscure the behavior.
 
 6. **Check execution evidence**
-   - A valid GREEN includes execution, not collection alone.
+   - A valid GREEN includes execution, not listing alone. A test that passed only on retry is flaky, not GREEN.
    - Expected RED must fail at the intended assertion for the missing behavior.
-   - Environment and collection failures cannot validate a test.
+   - Environment and listing failures cannot validate a test.
    - Flake claims require differing results under identical controlled conditions.
 
 ## Finding severity
@@ -69,7 +70,7 @@ If any input is unavailable, evaluate the reachable evidence and label the missi
 Each finding must include:
 
 - severity and concise title;
-- requirement ID, test-case ID, and test file/node ID;
+- requirement ID, test-case ID, and test location (`file:line › title`);
 - evidence showing the defect;
 - the exact behavior or test change required;
 - why the change improves proof rather than merely increasing coverage.
@@ -78,7 +79,7 @@ Each finding must include:
 
 ### Coverage matrix
 
-| Requirement | Test cases | Pytest nodes | Execution result | Assessment |
+| Requirement | Test cases | Tests (`file:line › title`) | Execution result | Assessment |
 |---|---|---|---|---|
 
 ### Findings
@@ -106,7 +107,7 @@ Approval requires:
 - assertions that fail under plausible regressions;
 - valid execution evidence;
 - deterministic, isolated tests;
-- no hidden skips, xfails, retries, swallowed exceptions, or conditional assertions;
+- no hidden skips (`test.skip`, `test.fixme`), expected failures (`test.fail`), retries, swallowed exceptions, or conditional assertions;
 - explicit residual risk rather than implied completeness.
 
 Send test-code findings back to `writer`, execution problems to `executor`, specification gaps to `test-spec`, and product ambiguity to `prd-reader`.
