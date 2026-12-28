@@ -57,9 +57,10 @@ jobs:
       BLOB_NAME: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The setup project (login, saved storageState) always runs on Chromium, so Firefox jobs need it too.
       - uses: ./.github/actions/setup
         with:
-          browsers: ${{ matrix.browser }}
+          browsers: ${{ matrix.browser == 'chromium' && 'chromium' || format('chromium {0}', matrix.browser) }}
       # The step fails when any test fails; reports are uploaded afterwards without masking that status.
       - name: Run functional and security tests
         run: npx playwright test --project=${{ matrix.browser }}
@@ -81,9 +82,10 @@ jobs:
         browser: [chromium, firefox]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The setup project (login, saved storageState) always runs on Chromium, so Firefox jobs need it too.
       - uses: ./.github/actions/setup
         with:
-          browsers: ${{ matrix.browser }}
+          browsers: ${{ matrix.browser == 'chromium' && 'chromium' || format('chromium {0}', matrix.browser) }}
       - name: Generate Linux baselines
         if: ${{ inputs.update_snapshots }}
         run: npx playwright test --project=visual-${{ matrix.browser }} --update-snapshots
