@@ -1,7 +1,7 @@
 ---
 name: takeoff
-description: From a PRD to a full test run in one command - read the PRD, explore the live site in a browser (Playwright MCP), find bugs, write a test plan, write and execute Playwright tests, and report.
-argument-hint: <PRD path or text> [URL] [scope, role]
+description: From a PRD or a test plan to a full test run in one command - read the source, explore the live site in a browser (Playwright MCP), find bugs, write a test plan, write and execute Playwright tests, and report.
+argument-hint: <PRD or test plan: path, URL or text> [--prd|--plan] [URL] [scope, role]
 command: /cellenium:takeoff
 ---
 
