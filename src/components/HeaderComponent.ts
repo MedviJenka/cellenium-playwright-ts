@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { Logger } from '../logger.js';
 
 const log = new Logger('header');
@@ -25,7 +25,12 @@ export class HeaderComponent {
 
   async logout(): Promise<void> {
     await log.step('log out', async () => {
-      await this.menuButton.click();
+      // Right after a page load, the first click can land before the app attaches its handlers
+      // (seen on Firefox): the button takes focus but the menu stays closed. Retry until it opens.
+      await expect(async () => {
+        await this.menuButton.click();
+        await expect(this.logoutButton).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 10_000 });
       await this.logoutButton.click();
     });
   }

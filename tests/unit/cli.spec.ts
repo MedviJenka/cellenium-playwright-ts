@@ -59,7 +59,13 @@ test('init installs the Claude Code commands', async ({}, testInfo) => {
 
   expect(await main(['init', '--skip-browser'], p.ctx)).toBe(0);
 
-  for (const file of ['commands/cellenium/artifact.md', 'skills/cellenium/artifact/SKILL.md', 'skills/cellenium/plan/template.html']) {
+  for (const file of [
+    'commands/cellenium/artifact.md',
+    'commands/cellenium/takeoff.md',
+    'skills/cellenium/artifact/SKILL.md',
+    'skills/cellenium/takeoff/SKILL.md',
+    'skills/cellenium/plan/template.html',
+  ]) {
     expect(fs.existsSync(path.join(p.cwd, '.claude', file)), file).toBe(true);
   }
 });

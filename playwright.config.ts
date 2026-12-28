@@ -64,12 +64,15 @@ export default defineConfig({
     ),
     browserProject('visual-chromium', 'Desktop Chrome', { testDir: './tests/visual' }),
     browserProject('visual-firefox', 'Desktop Firefox', { testDir: './tests/visual' }),
+    // Every *.bini.spec.ts, including the known-defect ones under regression/. They call an AI model, so they
+    // run in the daily regression workflow or by hand (`npm run test:bini`), not on every pull request.
     browserProject('bini', 'Desktop Chrome', {
-      testDir: './tests/vision',
+      testMatch: /\.bini\.spec\.ts$/,
       timeout: seconds('BINI_TIMEOUT_SECONDS', 120),
     }),
     browserProject('regression', 'Desktop Chrome', {
       testDir: './tests/regression',
+      testIgnore: /\.bini\.spec\.ts$/,
       timeout: seconds('BINI_TIMEOUT_SECONDS', 120),
     }),
   ],

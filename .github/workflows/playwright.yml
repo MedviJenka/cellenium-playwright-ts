@@ -121,17 +121,16 @@ jobs:
     # These tests assert correct behaviour against known application bugs (BUGS.md), so they fail today.
     # They are reported, not gating; a test turning green means a bug was fixed and BUGS.md needs updating.
     continue-on-error: true
+    # The AI (bini) suites are not run here: they cost a model call per test. The daily regression workflow runs them.
     env:
       BLOB_NAME: known-defects
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
           browsers: chromium
-      - name: Run regression and bini suites
-        run: npx playwright test --project=regression --project=bini
+      - name: Run regression suite
+        run: npx playwright test --project=regression
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

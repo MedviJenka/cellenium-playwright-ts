@@ -19,12 +19,17 @@ export interface InjectionPayload {
   value: string;
 }
 
-/** Inputs an attacker might type into the login form. None of them may log in or run script. */
+/**
+ * Inputs an attacker might type into the login form. None of them may log in or run script.
+ * SauceDemo checks credentials in the browser and has no backend or database, so the quote payloads
+ * only show that unusual characters are handled as plain text. They are not SQL-injection tests:
+ * on an application with a backend, test injection at the API level and with a security scanner.
+ */
 export const loginInjectionPayloads: readonly InjectionPayload[] = [
   { description: 'script tag', value: '<script>window.__xss = true</script>' },
   { description: 'image onerror handler', value: '<img src=x onerror="window.__xss = true">' },
-  { description: 'SQL tautology', value: "' OR '1'='1" },
-  { description: 'SQL comment', value: "standard_user'--" },
+  { description: 'quotes with an OR clause', value: "' OR '1'='1" },
+  { description: 'a quote and a comment marker', value: "standard_user'--" },
 ];
 
 export const SESSION_COOKIE = 'session-username';

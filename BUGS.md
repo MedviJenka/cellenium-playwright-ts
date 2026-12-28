@@ -56,7 +56,7 @@ Environment: https://www.saucedemo.com, Chromium 1.66 build, Windows 11, 2026-12
 - **Expected:** the details page of that product.
 - **Actual:** the page of the product with the next id: Backpack → Fleece Jacket, Bike Light → Bolt T-Shirt, Bolt T-Shirt → Onesie, Onesie → Test.allTheThings() T-Shirt, T-Shirt (Red) → Backpack, Fleece Jacket → "ITEM NOT FOUND".
 - **Severity:** High.
-- **Evidence:** `regression/problemUser.spec.ts` › `"<product>" title opens its own details page` (6 fail).
+- **Evidence:** `regression/problemUser.spec.ts` › `every product title opens its own details page` (fails on all 6 products).
 
 ## visual_user
 
@@ -73,7 +73,7 @@ and 390 px, each confirmed in 2 of 2 runs. The `standard_user-*.png` files next 
   (0 of 5 loads on every card). `problem_user` shows it on all six cards, which is the separate BUG-001.
 - **Severity:** High.
 - **Evidence:** `docs/evidence/web/visual_user-inventory-1280.png`; `regression/visualUser.spec.ts` ›
-  `"<product>" shows the same image as for standard_user` (Backpack fails) and `regression/visualUser.bini.spec.ts`
+  `every product shows the same image as for standard_user` (fails on the Backpack) and `regression/visualUser.bini.spec.ts`
   (title check and reference comparison: Backpack fails, the other five pass). The passing control
   `inventory/productImages.spec.ts` proves the unaffected users show no placeholder.
 
@@ -129,7 +129,7 @@ and 390 px, each confirmed in 2 of 2 runs. The `standard_user-*.png` files next 
 - **Actual:** the button's right edge is at 1189, 19 px outside the card, and is cut off.
 - **Severity:** Low.
 - **Evidence:** `docs/evidence/web/visual_user-card-red-tshirt.png`; `regression/visualUser.spec.ts` ›
-  `"<product>" keeps its button inside the card` (Red T-Shirt fails).
+  `every product keeps its button inside its card` (fails on the Red T-Shirt).
 
 ### BUG-014 – Two product names are right-aligned
 - **Preconditions:** `visual_user`.
@@ -138,7 +138,7 @@ and 390 px, each confirmed in 2 of 2 runs. The `standard_user-*.png` files next 
 - **Actual:** Sauce Labs Bolt T-Shirt and Sauce Labs Fleece Jacket use `text-align: right`.
 - **Severity:** Low.
 - **Evidence:** `docs/evidence/web/visual_user-inventory-1280.png`; `regression/visualUser.spec.ts` ›
-  `"<product>" name is aligned as for standard_user` (2 fail).
+  `every product name is aligned as for standard_user` (fails on 2 products).
 
 ## Security (all users)
 
@@ -172,4 +172,4 @@ and 390 px, each confirmed in 2 of 2 runs. The `standard_user-*.png` files next 
 - **Actual:** `/` answers 200; every inner page answers 404, and the app renders through the GitHub Pages 404
   fallback. Monitors and crawlers see a broken site.
 - **Severity:** Low.
-- **Evidence:** `regression/deepLinks.spec.ts` › `GET <route> answers 200` (6 fail).
+- **Evidence:** `regression/deepLinks.spec.ts` › `every inner page answers 200` (fails on all 6 routes).

@@ -26,7 +26,7 @@
 2. The session cookie is neither `HttpOnly` nor `Secure`.
 3. The page is served without `X-Frame-Options` or a CSP `frame-ancestors` (clickjacking).
 
-Things that hold up (passing security tests): route guards on all six inner pages, logout clears the cookie and the back button cannot restore the session, XSS payloads in login fields are rendered as text and never executed, SQL-injection strings are rejected, the password is masked, usernames are case-sensitive, and a forged cookie for `locked_out_user` is still rejected.
+Things that hold up (passing security tests): route guards on all six inner pages, logout clears the cookie and the back button cannot restore the session, XSS payloads in login fields are rendered as text and never executed, quote characters are rejected as plain text (SauceDemo has no backend, so this is input handling, not SQL injection), the password is masked, usernames are case-sensitive, and a forged cookie for `locked_out_user` is still rejected.
 
 ## 2. Architecture
 
