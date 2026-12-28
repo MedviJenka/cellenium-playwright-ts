@@ -61,6 +61,8 @@ Never commit `.env`.
 
 ## YAML Page Object Model
 
+This is a feature of the cellenium library for projects that install it. You create the `locators/` folder in your own project; this repository does not ship one, because the [SauceDemo test suite](#saucedemo-test-suite) keeps its locators in TypeScript page objects (`src/pages`, `src/components`). The folder name is set by `LOCATORS_DIR` (default `locators`).
+
 Each screen has one file, `locators/<screen>.yaml`, that maps element names to locators:
 
 ```yaml
@@ -181,7 +183,7 @@ To run against another environment, such as staging, set `BASE_URL` in `.env` an
 ### Structure
 
 ```text
-src/pages/            One page object per page: locators and user actions, no assertions
+src/pages/            One page object per page: locators (getByRole / getByTestId, not YAML) and user actions, no assertions
 src/components/       HeaderComponent and ProductCardComponent, shared by several pages
 src/fixtures/         auth.fixture.ts (storageState per role), test.fixture.ts (page objects, bini)
 src/data/             Users, login scenarios, products, checkout data, security payloads
@@ -241,15 +243,19 @@ PRD → test specification → UI locators → test writer → executor → eval
 
 `artifact` orchestrates the complete pipeline and repeats only the affected downstream stages when evaluation finds a defect.
 
-`takeoff` does everything in one command, starting from a PRD:
+`takeoff` does everything in one command, starting from a PRD or from an existing test plan:
 
 ```text
-PRD → explore the live site and find bugs → test plan → locators → tests → execute → evaluate → report
+PRD       → explore the live site and find bugs → write the test plan → locators → tests → execute → evaluate → report
+Test plan → run the plan by hand and find bugs  → adopt the plan      → locators → tests → execute → evaluate → report
 ```
 
 ```text
 /cellenium:takeoff docs/prd/checkout.md https://staging.example.com
+/cellenium:takeoff docs/test-plans/checkout.xlsx --plan https://staging.example.com
 ```
+
+The source type is detected automatically; `--prd` or `--plan` overrides it. With a test plan, every case becomes one automated test named after its original ID (for example `TC-12`), cases whose steps no longer match the product are reported as plan defects, and gaps are listed as proposed additions instead of being added silently.
 
 It opens a real browser through the Playwright MCP server in `.mcp.json` (approve it when Claude Code asks). When the MCP is not available, it falls back to Browser MCP or to plain Playwright scripts. Verified bugs go into `BUGS.md` with a regression test each. Every run writes `requirements.md`, `exploration.md`, `test-plan.md` and `report.md` to `docs/takeoff/<date>-<feature>/`, and screenshots to `docs/evidence/takeoff/`.
 
