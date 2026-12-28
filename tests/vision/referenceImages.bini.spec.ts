@@ -1,4 +1,4 @@
-import { productReferenceImages } from '../../src/data/products.js';
+import { productReferenceImages, productReferenceExpectation } from '../../src/data/products.js';
 import { expect, test } from '../../src/fixtures/test.fixture.js';
 
 // Positive control: on standard_user every photo matches its approved reference.
@@ -9,9 +9,16 @@ test.describe('bini: product photos match their reference images (standard_user)
       await inventoryPage.goto();
 
       const verdict = await test.step(`bini compares "${productName}" with its reference`, () =>
-        bini.compareProductImage(inventoryPage.productCard(productName), referenceImage, productName));
+        bini.compare(
+          inventoryPage.productCard(productName).image,
+          referenceImage,
+          productReferenceExpectation(productName),
+          {
+            name: productName,
+          },
+        ));
 
-      expect(verdict.matches_reference, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
+      expect(verdict.matches, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
     });
   }
 });

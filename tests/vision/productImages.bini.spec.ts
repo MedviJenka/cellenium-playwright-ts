@@ -1,4 +1,4 @@
-import { catalogProductNames } from '../../src/data/products.js';
+import { catalogProductNames, productCardContext, productPhotoExpectation } from '../../src/data/products.js';
 import { expect, test } from '../../src/fixtures/test.fixture.js';
 
 // Positive control for bini: on standard_user every photo is correct, so every verdict must match.
@@ -9,9 +9,12 @@ test.describe('bini: product photos match their titles (standard_user) @bini', (
       await inventoryPage.goto();
 
       const verdict = await test.step(`bini inspects "${productName}"`, () =>
-        bini.inspectProductCard(inventoryPage.productCard(productName), productName));
+        bini.check(inventoryPage.productCard(productName).root, productPhotoExpectation(productName), {
+          name: productName,
+          context: productCardContext,
+        }));
 
-      expect(verdict.matches_title, `bini: ${verdict.image_depicts} – ${verdict.reason}`).toBe(true);
+      expect(verdict.passed, `bini: ${verdict.observed} – ${verdict.reason}`).toBe(true);
     });
   }
 });
