@@ -16,7 +16,7 @@ Accept test files, `file:line` locations, titles, tags, projects, `TST-*` case m
 
 1. **Discover the runner contract**
    - Read `package.json` scripts, `playwright.config.ts` (projects, `testDir`, `retries`, `workers`, `fullyParallel`, reporters, `webServer`, `globalSetup`), `tsconfig.json`, the lockfile, and the fixture modules.
-   - Determine the package manager from the lockfile (`package-lock.json`: npm, `pnpm-lock.yaml`: pnpm, `yarn.lock`: Yarn). Prefer the repository's scripts, such as `npm test` or `npm run test:e2e`, over ad hoc commands.
+   - Determine the package manager from the lockfile (`package-lock.json`: npm, `pnpm-lock.yaml`: pnpm, `yarn.lock`: Yarn). Prefer the repository's scripts, such as `npm test` or `npm run test:unit`, over ad hoc commands.
    - Identify the projects, tags, retries, parallelism, timeouts, reporters, and required environment.
    - Use the locked dependency path (`npm ci`). Do not install ad hoc packages unless the repository contract requires it.
 

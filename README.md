@@ -4,6 +4,8 @@ Cellenium Playwright is an experimental TypeScript browser-automation toolkit bu
 
 The repository also contains **TestFlow**, a set of Claude Code skills that turns product requirements and technical specifications into traceable tests, validated UI locators, execution evidence, and a test-quality verdict.
 
+The repository also holds a **SauceDemo test suite**: a complete Playwright Test project against https://www.saucedemo.com. See [SauceDemo test suite](#saucedemo-test-suite).
+
 > **Status:** active development. The browser and locator layers are usable. Configuration (`.env`, `locators/`) is read from your project's working directory.
 
 ## Features
@@ -24,11 +26,12 @@ The repository also contains **TestFlow**, a set of Claude Code skills that turn
 ## Quick start
 
 ```sh
-git clone https://github.com/MedviJenka/cellenium-playwright.git
-cd cellenium-playwright
+git clone https://github.com/MedviJenka/cellenium-playwright-ts.git
+cd cellenium-playwright-ts
 npm ci
-npx playwright install chromium      # add --with-deps on Debian/Ubuntu CI runners
-npm test                              # unit tests plus the playwright.dev POC
+npx playwright install chromium firefox   # add --with-deps on Debian/Ubuntu CI runners
+npm run test:unit                         # library unit tests: no browser, no network
+npm test                                  # SauceDemo functional, security and API tests
 ```
 
 ## Configuration
@@ -124,16 +127,99 @@ try {
 ## Tests and type checking
 
 ```sh
-npm test                 # every project
-npm run test:unit        # no browser, no network
-npm run test:e2e         # browser tests: local DOM checks plus the live playwright.dev POC
+npm run test:unit        # library unit tests: no browser, no network
+npm run test:all         # every project, including the known-defect and AI suites
 npm run typecheck
+npm run lint
 npm run report           # open the last HTML report
 ```
 
-`tests/e2e/locatorStrategies.spec.ts` runs every locator strategy, quoted values, and `BrowserManager` against a real Chromium page built with `page.setContent`, with no network. `tests/e2e/playwrightDev.spec.ts` is a proof of concept for the YAML POM: it checks the playwright.dev home page, follows **Get started** to the installation docs, and uses the navbar **Docs** link. It needs network access. On failure, Playwright keeps a screenshot and a trace in `test-results/`.
+`tests/unit/` covers the library with fake pages and temporary directories: locator loading and resolution, the page engine, settings, the logger, the CLI, and the vision and agent helpers. The SauceDemo commands are in [SauceDemo test suite](#saucedemo-test-suite).
 
-The GitHub Actions workflow in `.github/workflows/tests.yml` installs locked dependencies, installs Chromium, type-checks, runs every test on Node 22, 24, and 26, and uploads the HTML report as the `playwright-report-node<version>` artifact.
+The GitHub Actions workflow in `.github/workflows/tests.yml` installs locked dependencies, type-checks, runs the unit tests on Node 22, 24, and 26, and uploads the HTML report as the `playwright-report-node<version>` artifact.
+
+## SauceDemo test suite
+
+A Playwright Test project in TypeScript against https://www.saucedemo.com. It covers login, the catalog and cart, the full checkout, security checks, visual comparison, an API suite, and regression tests for the site's known defects.
+
+### Install and run
+
+Requires Node.js 22 or later.
+
+```sh
+npm ci
+npx playwright install chromium firefox   # add --with-deps on Linux CI runners
+cp .env.example .env                      # optional: every variable has a default
+```
+
+| Command | Runs |
+|---|---|
+| `npm test` | Functional and security tests on Chromium and Firefox, plus the API tests |
+| `npm run test:chromium` / `npm run test:firefox` | One browser only |
+| `npm run test:api` | API tests against jsonplaceholder.typicode.com, with the `request` fixture |
+| `npm run test:visual` | `toHaveScreenshot` comparison of the inventory page |
+| `npm run test:regression` | Known defects (`problem_user`, `visual_user`, security). These fail by design |
+| `npm run test:bini` | AI vision checks. Skipped unless `OPENAI_MODEL` and `OPENAI_API_KEY` are set |
+| `npm run test:headed` / `npm run test:debug` | Watch a run, or step through it |
+| `npm run report` | Open the HTML report. Failed tests keep a trace, a screenshot and a video |
+
+To run against another environment, such as staging, set `BASE_URL` in `.env` and change the accounts if they differ. All variables are listed in `.env.example`.
+
+### What is covered
+
+| Area | Spec | Checks |
+|---|---|---|
+| Login | `tests/authentication/login.spec.ts` | `standard_user` logs in. Data-driven failures (locked-out user, wrong password, empty fields, unknown user) show the exact error message |
+| Sorting | `tests/inventory/sorting.spec.ts` | Price (low to high) really orders the displayed prices |
+| Cart | `tests/cart/cart.spec.ts` | Add 2 products, check the badge, remove 1, check again |
+| Checkout | `tests/checkout/checkout.spec.ts` | Full purchase to "Thank you for your order!". Item total equals the sum of the chosen prices, and the total equals item total plus 8 % tax |
+| Security | `tests/security/` | Route guards on every inner page, logout ends the session, XSS input is shown as text, usernames are case-sensitive |
+| Visual | `tests/visual/` | Inventory page against a baseline per browser and OS |
+| API | `tests/api/posts.spec.ts` | GET, filter, POST and 404 on jsonplaceholder |
+| Known defects | `tests/regression/` | Every bug in [BUGS.md](BUGS.md), asserted as the correct behaviour |
+
+### Structure
+
+```text
+src/pages/            One page object per page: locators and user actions, no assertions
+src/components/       HeaderComponent and ProductCardComponent, shared by several pages
+src/fixtures/         auth.fixture.ts (storageState per role), test.fixture.ts (page objects, bini)
+src/data/             Users, login scenarios, products, checkout data, security payloads
+src/models/           Product, Customer, Credentials
+src/utils/            Integer-cent price helpers, known-defect annotations
+tests/auth.setup.ts   Logs in once per role and saves the browser state to .auth/ (git-ignored)
+```
+
+### Decisions
+
+- **Page objects by composition.** Pages own components; there is no `BasePage`. Assertions stay in the specs, and page objects return locators and data.
+- **Stable locators only.** `getByRole` first, then `getByTestId` on SauceDemo's `data-test` attributes. No CSS chains, no XPath, no `waitForTimeout`: web-first assertions and auto-waiting only.
+- **Login once, isolate every test.** A setup project saves each role's `storageState` straight after login, with an empty cart. Each test gets a fresh context from it, so nothing leaks between tests and they run fully in parallel.
+- **Prices in integer cents.** This avoids floating-point errors in totals.
+- **Known defects fail honestly.** Regression tests assert the correct behaviour, live in their own project, and do not block merges (`continue-on-error` in CI). They are not marked `test.fail()`, which would also turn infrastructure errors into passes. A test that turns green means a bug was fixed.
+- **One test per bug.** A defect that affects several products is one test with a soft assertion per product, so the report shows each bug once.
+- **Retries:** 0 locally, so failures stay visible. 1 on CI, which absorbs network problems on the live site and marks the test as flaky in the report.
+- **AI checks are opt-in.** The bini tests call a model, so they run in the daily regression workflow or by hand, not on every pull request.
+
+### CI
+
+`.github/workflows/playwright.yml` runs on every push to `main` and on every pull request:
+
+1. Typecheck, lint, format check and API tests.
+2. Chromium and Firefox in parallel, after step 1 passes.
+3. Visual comparison, when Linux baselines are committed.
+4. Known defects, reported but not blocking.
+5. One merged HTML report with a pass, fail and flaky summary.
+
+`.github/workflows/regression.yml` runs everything, including the AI suites, every day at 04:00 UTC.
+
+### What I would improve with more time
+
+- Commit Linux visual baselines, so the visual job runs on CI: run the workflow manually with `update_snapshots`, then commit the PNGs from the artifact.
+- Add WebKit to the browser projects.
+- Add an accessibility check (axe) for the main pages.
+- Prepare the cart through `localStorage` in a fixture, so the checkout test spends its time on checkout only.
+- Track flaky tests across runs, not only per run.
 
 ## TestFlow Claude Code skills
 
@@ -148,18 +234,31 @@ PRD → test specification → UI locators → test writer → executor → eval
 | Optional | `web` | Explore a live application in a real browser and produce reproducible bug evidence |
 | 1 | `prd-reader` | Extract explicit, derived, and unknown test requirements from the PRD |
 | 2 | `test-spec` | Design traceable test cases, boundaries, fixtures, and execution prerequisites |
-| 3 | `locator-writer` | For UI cases, validate stable Playwright selectors and write them to `locators/<Screen>.yaml` |
+| 3 | `locator-writer` | For UI cases, validate stable Playwright selectors and write them to page-object classes or `locators/<Screen>.yaml` |
 | 4 | `writer` | Implement deterministic, behavior-focused Playwright Test tests in TypeScript |
 | 5 | `executor` | List tests, run targeted and related tests, and classify failures |
 | 6 | `evaluator` | Evaluate traceability, regression sensitivity, coverage quality, and execution evidence |
 
 `artifact` orchestrates the complete pipeline and repeats only the affected downstream stages when evaluation finds a defect.
 
+`takeoff` does everything in one command, starting from a PRD:
+
+```text
+PRD → explore the live site and find bugs → test plan → locators → tests → execute → evaluate → report
+```
+
+```text
+/cellenium:takeoff docs/prd/checkout.md https://staging.example.com
+```
+
+It opens a real browser through the Playwright MCP server in `.mcp.json` (approve it when Claude Code asks). When the MCP is not available, it falls back to Browser MCP or to plain Playwright scripts. Verified bugs go into `BUGS.md` with a regression test each. Every run writes `requirements.md`, `exploration.md`, `test-plan.md` and `report.md` to `docs/takeoff/<date>-<feature>/`, and screenshots to `docs/evidence/takeoff/`.
+
 `web` is a report-only exploratory entry point. Verified findings become regression candidates for `test-spec`; it does not modify application code.
 
 Run Claude Code from the repository and invoke either the complete pipeline or an individual stage:
 
 ```text
+/cellenium:takeoff
 /cellenium:web
 /cellenium:artifact
 /cellenium:prd-reader
@@ -193,13 +292,19 @@ src/vision.ts                    OpenAI vision helper
 src/cli.ts, src/bin.ts           `cellenium` command line and its executable entry
 templates/env.template           .env written by `cellenium init`
 tests/unit/                      Unit tests (no browser)
+src/pages/, src/components/      SauceDemo page objects and shared components
+src/fixtures/, src/data/         SauceDemo fixtures and test data
+src/bini/                        bini: AI vision checks built on src/vision.ts
+tests/<area>/                    SauceDemo specs: authentication, inventory, cart, checkout, security, visual, api
+tests/regression/, tests/vision/ Known-defect and AI vision suites
+BUGS.md                          Every SauceDemo defect found, with steps and evidence
 playwright.config.ts             Test projects, reporters, and browser options
 ```
 
 ## Known limitations
 
-- The playwright.dev POC depends on a live third-party site and is not hermetic.
-- `runVisionAgent` is covered by offline unit tests only; no test calls the OpenAI API.
+- The SauceDemo suites depend on a live third-party site and are not hermetic.
+- `runVisionAgent` is covered by offline unit tests. Only the bini suites call the OpenAI API, and only when a key is configured.
 
 ## License
 
