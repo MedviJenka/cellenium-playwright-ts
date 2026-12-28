@@ -22,7 +22,8 @@ test.describe('problem_user: bini detects wrong product photos @known-defect @bi
   }
 });
 
-// BUG-001 against an approved sample: the reference shows the backpack, problem_user renders a dog.
+// BUG-001 against approved samples: every reference shows the real product,
+// problem_user renders a dog on all six cards.
 test.describe('problem_user: bini compares product photos with their references @known-defect @bini', () => {
   for (const [productName, referenceImage] of Object.entries(productReferenceImages)) {
     test(

@@ -58,6 +58,88 @@ Environment: https://www.saucedemo.com, Chromium 1.66 build, Windows 11, 2026-12
 - **Severity:** High.
 - **Evidence:** `regression/problemUser.spec.ts` › `"<product>" title opens its own details page` (6 fail).
 
+## visual_user
+
+Found by exploration on 2026-12-28 (WEB-001 to WEB-008, `docs/evidence/web/exploration-log.json`), Chromium at 1280 px
+and 390 px, each confirmed in 2 of 2 runs. The `standard_user-*.png` files next to each screenshot show the correct state.
+
+### BUG-007 – Sauce Labs Backpack shows a dog photo
+- **Preconditions:** logged in as `visual_user`.
+- **Steps:** open `/inventory.html`.
+- **Expected:** the Backpack card shows `sauce-backpack-1200x1500-*.jpg`, as for `standard_user`.
+- **Actual:** the card shows `/assets/sl-404-*.jpg` (a dog). The other five cards are correct.
+- **Reproducibility:** always – 5 of 5 loads, unlike the prices (BUG-008), which change on every load.
+- **Scope:** only `visual_user`. `standard_user`, `performance_glitch_user` and `error_user` never show the dog
+  (0 of 5 loads on every card). `problem_user` shows it on all six cards, which is the separate BUG-001.
+- **Severity:** High.
+- **Evidence:** `docs/evidence/web/visual_user-inventory-1280.png`; `regression/visualUser.spec.ts` ›
+  `"<product>" shows the same image as for standard_user` (Backpack fails) and `regression/visualUser.bini.spec.ts`
+  (title check and reference comparison: Backpack fails, the other five pass). The passing control
+  `inventory/productImages.spec.ts` proves the unaffected users show no placeholder.
+
+### BUG-008 – Inventory prices differ from the checkout prices
+- **Preconditions:** `visual_user`, empty cart.
+- **Steps:** add Backpack, Fleece Jacket and Bike Light on the inventory page; go through the cart to the overview.
+- **Expected:** each overview price and the Item total match the prices shown on the inventory cards.
+- **Actual:** the inventory shows new random prices on each load (e.g. $64.8, $44.99, $89.98 = $199.77); the cart,
+  the details page and the overview use the catalog prices ($29.99, $49.99, $9.99; Item total $89.97).
+- **Severity:** Critical – the customer pays a different amount than shown.
+- **Evidence:** `docs/evidence/web/visual_user-inventory-3-added.png`, `docs/evidence/web/visual_user-overview.png`;
+  `regression/visualUser.spec.ts` › `checkout charges the prices shown on the inventory page`.
+
+### BUG-009 – Product name contains code syntax (all users)
+- **Steps:** open the inventory as any user.
+- **Actual:** the name "Test.allTheThings() T-Shirt (Red)" and the description "carry.allTheThings()" read as code.
+  The text is the same for `standard_user`, so it is catalog copy, not a `visual_user` defect.
+- **Severity:** Low (content). No automated test: it would fail forever on intended demo copy.
+- **Evidence:** `docs/evidence/web/visual_user-card-red-tshirt.png`, `docs/evidence/web/standard_user-card-red-tshirt.png`.
+
+### BUG-010 – Some prices do not have two decimals
+- **Preconditions:** `visual_user`.
+- **Steps:** open or reload the inventory several times.
+- **Expected:** every price has the form `$0.00`.
+- **Actual:** about 1 in 9 prices loses a digit: `$30`, `$15.7`, `$48.3`, `$1.2` (7 of 60 prices in 10 reloads).
+- **Severity:** Medium.
+- **Evidence:** `docs/evidence/web/visual_user-inventory-1280.png`; `regression/visualUser.spec.ts` ›
+  `every inventory price has two decimals`. Because `parsePriceToCents()` stays strict, other `visual_user` tests
+  that read prices may also fail with `No price in the form $0.00`.
+
+### BUG-011 – "Price (low to high)" does not order the shown prices
+- **Preconditions:** `visual_user`.
+- **Steps:** choose **Price (low to high)**.
+- **Expected:** the displayed prices ascend.
+- **Actual:** the sort uses the hidden catalog prices, so the shown prices are out of order
+  (e.g. $67.87, $59.67, $17.81, $61.99, $97.42, $46.03).
+- **Severity:** Medium.
+- **Evidence:** `regression/visualUser.spec.ts` › `sorting by price low to high orders the shown prices`.
+
+### BUG-012 – Cart icon is moved onto the sort box
+- **Preconditions:** `visual_user`.
+- **Steps:** open the inventory at 1280 px (or 390 px).
+- **Expected:** the cart icon at the top right (x 1220, y 10 at 1280 px), as for `standard_user`.
+- **Actual:** x 1034, y 39, on top of the sort dropdown; at 390 px it sits in the middle of the header.
+- **Severity:** Medium.
+- **Evidence:** `docs/evidence/web/visual_user-header.png`; `regression/visualUser.spec.ts` ›
+  `the cart icon is at the same place as for standard_user`.
+
+### BUG-013 – "Add to cart" button of the Red T-Shirt sticks out of its card
+- **Preconditions:** `visual_user`, viewport 1280 px.
+- **Steps:** look at the Test.allTheThings() T-Shirt (Red) card.
+- **Expected:** the button lies inside the card (right edge 1135, card edge 1170).
+- **Actual:** the button's right edge is at 1189, 19 px outside the card, and is cut off.
+- **Severity:** Low.
+- **Evidence:** `docs/evidence/web/visual_user-card-red-tshirt.png`; `regression/visualUser.spec.ts` ›
+  `"<product>" keeps its button inside the card` (Red T-Shirt fails).
+
+### BUG-014 – Two product names are right-aligned
+- **Preconditions:** `visual_user`.
+- **Steps:** open the inventory.
+- **Expected:** names use `text-align: start`, as for `standard_user`.
+- **Actual:** Sauce Labs Bolt T-Shirt and Sauce Labs Fleece Jacket use `text-align: right`.
+- **Severity:** Low.
+- **Evidence:** `docs/evidence/web/visual_user-inventory-1280.png`; `regression/visualUser.spec.ts` ›
+  `"<product>" name is aligned as for standard_user` (2 fail).
+
 ## Security (all users)
 
 ### SEC-001 – Session can be forged without a password
@@ -81,3 +163,13 @@ Environment: https://www.saucedemo.com, Chromium 1.66 build, Windows 11, 2026-12
 - **Actual:** neither header is sent (the site is served by GitHub Pages).
 - **Severity:** Low.
 - **Evidence:** `regression/sessionSecurity.spec.ts` › `pages refuse to be framed by other origins`.
+
+## Hosting (all users)
+
+### BUG-015 – Deep links answer HTTP 404
+- **Steps:** `GET https://www.saucedemo.com/inventory.html` (or any inner page) without a browser.
+- **Expected:** HTTP 200.
+- **Actual:** `/` answers 200; every inner page answers 404, and the app renders through the GitHub Pages 404
+  fallback. Monitors and crawlers see a broken site.
+- **Severity:** Low.
+- **Evidence:** `regression/deepLinks.spec.ts` › `GET <route> answers 200` (6 fail).

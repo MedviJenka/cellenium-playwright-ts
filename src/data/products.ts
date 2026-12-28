@@ -16,10 +16,18 @@ export const cartScenario = {
   productToKeep: 'Sauce Labs Bike Light',
 } as const satisfies Record<string, ProductName>;
 
+/** Image file of the dog placeholder that broken accounts render instead of a product photo. */
+export const PLACEHOLDER_IMAGE = /sl-404/;
+
 /**
  * Approved product photos for bini's reference comparison, under tests/vision/references/.
- * Add a product here to have it compared on every run.
+ * Every catalog product needs one: a missing entry is a type error.
  */
-export const productReferenceImages: Partial<Record<ProductName, string>> = {
+export const productReferenceImages: Record<ProductName, string> = {
   'Sauce Labs Backpack': 'tests/vision/references/sauce-labs-backpack.png',
+  'Sauce Labs Bike Light': 'tests/vision/references/bike-lite.png',
+  'Sauce Labs Bolt T-Shirt': 'tests/vision/references/black-tshirt.png',
+  'Sauce Labs Fleece Jacket': 'tests/vision/references/fleece-jacket.png',
+  'Sauce Labs Onesie': 'tests/vision/references/white-onesie.png',
+  'Test.allTheThings() T-Shirt (Red)': 'tests/vision/references/red-women-sweater.png',
 };

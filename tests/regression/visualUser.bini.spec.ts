@@ -22,7 +22,7 @@ test.describe('visual_user: bini detects wrong product photos @known-defect @bin
   }
 });
 
-// BUG-007 against an approved sample: the reference shows the backpack, visual_user renders a dog.
+// BUG-007 against approved samples: only the Backpack card differs (dog photo); the other five match.
 test.describe('visual_user: bini compares product photos with their references @known-defect @bini', () => {
   for (const [productName, referenceImage] of Object.entries(productReferenceImages)) {
     test(
