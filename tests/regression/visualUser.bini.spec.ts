@@ -1,4 +1,10 @@
-import { catalogProductNames, productReferenceImages } from '../../src/data/products.js';
+import {
+  catalogProductNames,
+  productReferenceImages,
+  productCardContext,
+  productPhotoExpectation,
+  productReferenceExpectation,
+} from '../../src/data/products.js';
 import { expect, test } from '../../src/fixtures/test.fixture.js';
 import { knownDefect } from '../../src/utils/knownDefect.js';
 
@@ -14,9 +20,12 @@ test.describe('visual_user: bini detects wrong product photos @known-defect @bin
         await inventoryPage.goto();
 
         const verdict = await test.step(`bini inspects "${productName}"`, () =>
-          bini.inspectProductCard(inventoryPage.productCard(productName), productName));
+          bini.check(inventoryPage.productCard(productName).root, productPhotoExpectation(productName), {
+            name: productName,
+            context: productCardContext,
+          }));
 
-        expect(verdict.matches_title, `bini: ${verdict.image_depicts} – ${verdict.reason}`).toBe(true);
+        expect(verdict.passed, `bini: ${verdict.observed} – ${verdict.reason}`).toBe(true);
       },
     );
   }
@@ -32,9 +41,16 @@ test.describe('visual_user: bini compares product photos with their references @
         await inventoryPage.goto();
 
         const verdict = await test.step(`bini compares "${productName}" with its reference`, () =>
-          bini.compareProductImage(inventoryPage.productCard(productName), referenceImage, productName));
+          bini.compare(
+            inventoryPage.productCard(productName).image,
+            referenceImage,
+            productReferenceExpectation(productName),
+            {
+              name: productName,
+            },
+          ));
 
-        expect(verdict.matches_reference, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
+        expect(verdict.matches, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
       },
     );
   }
