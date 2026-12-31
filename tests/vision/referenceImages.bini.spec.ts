@@ -8,17 +8,15 @@ test.describe('bini: product photos match their reference images (standard_user)
     test(`photo of "${productName}" matches its reference`, async ({ inventoryPage, bini }) => {
       await inventoryPage.goto();
 
-      const verdict = await test.step(`bini compares "${productName}" with its reference`, () =>
+      const { answer } = await test.step(`bini compares "${productName}" with its reference`, () =>
         bini.compare(
           inventoryPage.productCard(productName).image,
           referenceImage,
           productReferenceExpectation(productName),
-          {
-            name: productName,
-          },
+          { name: productName },
         ));
 
-      expect(verdict.matches, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
+      expect(answer.verdict, `bini: ${answer.answer}`).toBe('pass');
     });
   }
 });

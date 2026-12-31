@@ -44,3 +44,19 @@ export {
   type ToolCallRecord,
   type ToolOutput,
 } from './agent.js';
+export {
+  guardAnswer,
+  runQaChain,
+  type QaChainRequest,
+  type QaChainResult,
+  type ScreenshotInput,
+} from './ai/chain.js';
+export { DEFAULT_QA_PROMPT, evalAgent, finalAnswerAgent, visionAgent } from './ai/agents/vision_agent.js';
+export {
+  EvalReviewSchema,
+  QaAnswerSchema,
+  VisionFindingsSchema,
+  type EvalReview,
+  type QaAnswer,
+  type VisionFindings,
+} from './ai/schemas/vision_schema.js';

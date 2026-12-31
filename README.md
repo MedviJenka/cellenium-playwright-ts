@@ -4,7 +4,7 @@ Cellenium Playwright is an experimental TypeScript browser-automation toolkit bu
 
 | Part | What it is |
 |---|---|
-| [**cellenium library**](#cellenium-library) | A YAML Page Object Model, a `PageEngine` and an `engine` fixture that resolve element names through it, a structured logger for the HTML report, OpenAI vision and tool-calling agent helpers, and a `cellenium` CLI |
+| [**cellenium library**](#cellenium-library) | A YAML Page Object Model, a `PageEngine` and an `engine` fixture that resolve element names through it, a structured logger for the HTML report, OpenAI vision and tool-calling agent helpers, a LangGraph QA vision chain (vision agent, eval agent, final answer agent), and a `cellenium` CLI |
 | [**SauceDemo test suite**](#saucedemo-test-suite) | A complete Playwright Test project against https://www.saucedemo.com: functional, security, visual, API, known-defect and AI vision (bini) tests |
 | [**TestFlow Claude Code skills**](#testflow-claude-code-skills) | `/cellenium:*` commands that turn product requirements or a test plan into traceable tests, validated locators, execution evidence and a quality verdict |
 
@@ -154,13 +154,14 @@ try {
 
 ### AI helpers
 
-All three use `OPENAI_MODEL` and `OPENAI_API_KEY`, or a `client` and `model` you pass. The OpenAI SDK is only loaded when one of them runs.
+All four use `OPENAI_MODEL` and `OPENAI_API_KEY`, or a `client` and `model` you pass. The OpenAI SDK and LangGraph are only loaded when one of them runs.
 
 | Function | Use |
 |---|---|
 | `analyzeImages({ schema, schemaName, instructions, prompt, images, referenceImages? })` | Ask a vision model about images; the answer is validated against your strict Zod object |
 | `runVisionAgent(prompt, images, client?, referenceImages?)` | `analyzeImages` with the built-in `VisionSchema` |
 | `runAgent({ schema, instructions, prompt, tools, maxSteps?, onStep? })` | Tool-calling loop: the model calls tools made with `defineTool` until it returns a final answer that matches `schema`. Throws `AgentStepLimitError` after `maxSteps` (default 10) |
+| `runQaChain({ screenshots, prompt?, references?, context?, maxAttempts?, models? })` | QA vision chain: vision agent, then eval agent (sends rejected findings back with feedback, up to `maxAttempts`, default 2), then final answer agent. Returns `{ answer, findings, review, approved, attempts }`, where `answer` matches `QaAnswerSchema`. `screenshots` also takes the Buffer from `page.screenshot()`. `models` sets a model per agent: `{ vision?, eval?, final? }` |
 
 Images are file paths or `data:image/...` URIs. Reference images are sent first and labelled REFERENCE.
 
@@ -200,25 +201,25 @@ To run against another environment, such as staging, set `BASE_URL` in `.env` an
 | Visual | `tests/visual/` | Inventory page against a baseline per browser and OS |
 | API | `tests/api/posts.spec.ts` | GET, filter, POST and 404 on jsonplaceholder |
 | Known defects | `tests/regression/` | Every bug in [BUGS.md](BUGS.md), asserted as the correct behaviour |
-| AI vision | `tests/vision/`, `tests/regression/*.bini.spec.ts` | bini checks product photos, compares them with approved images, and explores the shop toward a goal |
+| AI vision | `tests/vision/`, `tests/regression/*.bini.spec.ts` | bini checks product photos and compares them with approved images |
 
-### bini: AI vision checks
+### bini: AI QA helper
 
-`src/bini/` is an app-agnostic layer over `analyzeImages` and `runAgent`. A test asks for the `bini` fixture (from `src/fixtures/test.fixture.ts`), which skips the test when no model or key is configured.
+`src/ai/bini/` is an app-agnostic layer over the QA vision chain in `src/ai/` (LangGraph). A **vision agent** reads the screenshot. An **eval agent** checks those findings against the same screenshot and the optional prompt; when it rejects them, it sends them back with feedback, up to `maxAttempts`. A **final answer agent** then writes the answer from the reviewed findings only. A test asks for the `bini` fixture (from `src/fixtures/test.fixture.ts`), which skips the test when no model or key is configured.
 
 | Method | Does |
 |---|---|
-| `bini.check(target, expectation, { context? })` | Screenshots a `Page` or `Locator` and judges one plain-language expectation |
-| `bini.compare(target, referenceImage, expectation?)` | Compares the target with an approved image. Catches a valid but wrong photo that a DOM assertion accepts |
-| `bini.ask(target, { schema, schemaName, instructions, prompt })` | Any question with your own Zod schema |
-| `bini.explore(page, goal, { maxSteps?, context? })` | The model drives the page with browser tools (read, click, fill, goto, screenshot) until it reaches the goal |
+| `bini.run(target, prompt?, { context?, name?, maxAttempts? })` | Screenshots a `Page` or `Locator` and answers the prompt. Without a prompt, a general defect review |
+| `bini.compare(target, referenceImage, prompt?, options?)` | Compares the target with an approved image. Catches a valid but wrong photo that a DOM assertion accepts |
+
+Both return `{ answer, findings, review, approved, attempts }`. `answer` always has the same shape: `verdict` (`pass` / `fail` / `inconclusive`), `answer`, `confidence`, `observations` and `issues` (each with `severity`, `description`, `location`). Its confidence never exceeds the evaluator's accuracy score, and when the evaluator never approved the findings the verdict is `inconclusive`. Outside Playwright, call `runQaChain({ screenshots, prompt?, references? })` from `cellenium`.
 
 ```ts
-const verdict = await bini.check(inventoryPage.productCard('Sauce Labs Backpack').root, 'shows a backpack photo, not a placeholder');
-expect(verdict.passed, verdict.reason).toBe(true);
+const { answer } = await bini.run(inventoryPage.productCard('Sauce Labs Backpack').root, 'shows a backpack photo, not a placeholder');
+expect(answer.verdict, answer.answer).toBe('pass');
 ```
 
-Every screenshot, reference image and verdict is saved in the test's output folder and attached to the report, for passing tests too. App knowledge (what a product card is, which photo is right) stays in `src/data/products.ts` and the specs. A bini verdict is the model's claim: where possible, the spec confirms it in the DOM.
+Every screenshot, reference image and chain result is saved in the test's output folder and attached to the report, for passing tests too. App knowledge (what a product card is, which photo is right) stays in `src/data/products.ts` and the specs. A bini answer is the model's claim: where possible, the spec confirms it in the DOM.
 
 ### Structure
 
@@ -229,7 +230,7 @@ src/fixtures/         auth.fixture.ts (storageState per role), test.fixture.ts (
 src/data/             Users, login scenarios, products, checkout data, security payloads, env defaults
 src/models/           Product, Customer, Credentials
 src/utils/            Integer-cent price helpers, known-defect annotations
-src/bini/             bini and its browser tools
+src/ai/bini/          bini: run() and compare() over the QA vision chain, with report attachments
 tests/auth.setup.ts   Logs in once per role and saves the browser state to .auth/ (git-ignored)
 ```
 
@@ -316,7 +317,7 @@ npm run format:check     # format to rewrite
 npm run build            # compile the library to dist/
 ```
 
-`tests/unit/` covers the library with fake pages and temporary directories: locator loading and resolution, the page engine, settings, the logger, the CLI, and the vision and agent helpers. ESLint and Prettier cover the SauceDemo suite and bini.
+`tests/unit/` covers the library with fake pages and temporary directories: locator loading and resolution, the page engine, settings, the logger, the CLI, the vision and agent helpers, and the QA vision chain (`qaChain.spec.ts`, with a scripted fake OpenAI client). ESLint and Prettier cover the SauceDemo suite, bini and the QA vision chain (`src/ai/`).
 
 ### CI
 
@@ -337,12 +338,13 @@ src/engine/                      PageEngine and BrowserManager
 src/fixtures.ts                  `engine` and `log` fixtures (exported as cellenium/fixtures)
 src/logger.ts                    Structured logger and report attachments
 src/vision.ts, src/agent.ts      OpenAI vision helper and tool-calling agent
+src/ai/                          QA vision chain: agents/, schemas/, chain.ts, bini/ (LangGraph)
 src/cli.ts, src/bin.ts           `cellenium` command line and its executable entry
 src/index.ts                     Public library exports
 templates/env.template           .env written by `cellenium init`
 src/pages/, src/components/      SauceDemo page objects and shared components
 src/fixtures/, src/data/         SauceDemo fixtures and test data
-src/bini/                        bini AI vision checks
+src/ai/bini/                     bini AI QA helper (run, compare)
 tests/unit/                      Library unit tests (no browser)
 tests/<area>/                    SauceDemo specs: authentication, inventory, cart, checkout, security, visual, api
 tests/regression/, tests/vision/ Known-defect and AI vision suites
@@ -359,7 +361,9 @@ playwright.config.ts             Test projects, reporters, and browser options
 
 - The SauceDemo suites depend on a live third-party site and are not hermetic.
 - Visual baselines are committed for Windows only, so the visual job is skipped on Linux CI.
-- The vision and agent helpers are covered by offline unit tests. Only the bini suites call the OpenAI API, and only when a key is configured.
+- A bini run makes at least three model calls (vision, eval, final), and two more for each retry after a rejected review.
+- In a OneDrive folder with Files On-Demand, Playwright does not find spec files that are cloud placeholders. Mark the repository folder **Always keep on this device**, or clone it outside OneDrive.
+- The vision and agent helpers and the QA vision chain are covered by offline unit tests. Only the bini suites call the OpenAI API, and only when a key is configured.
 
 ## License
 
