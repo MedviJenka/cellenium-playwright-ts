@@ -124,10 +124,8 @@ export class Logger {
    * @param name shown on every line, usually the class or module (`login-page`, `page-engine`).
    * @param level minimum level recorded; defaults to `LOG_LEVEL` or info.
    */
-  constructor(
-    readonly name: string,
-    level?: LogLevel,
-  ) {
+  constructor(readonly name: string, level?: LogLevel) {
+
     this.threshold = level ?? thresholdFromEnv();
   }
 
@@ -154,11 +152,6 @@ export class Logger {
 
   fatal(message: string, data?: unknown): void {
     this.log('fatal', message, data);
-  }
-
-  /** Kept for existing callers; prefer `info`, `warn`, ... */
-  fire(message: string, level: LogLevel = 'info'): void {
-    this.log(level, message);
   }
 
   log(level: LogLevel, message: string, data?: unknown): void {

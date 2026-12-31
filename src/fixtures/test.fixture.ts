@@ -5,7 +5,7 @@ import { CheckoutInformationPage } from '../pages/CheckoutInformationPage.js';
 import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage.js';
 import { InventoryPage } from '../pages/InventoryPage.js';
 import { LoginPage } from '../pages/LoginPage.js';
-import { Bini, isBiniConfigured } from '../bini/bini.js';
+import { Bini, isBiniConfigured } from '../ai/bini/bini.js';
 import { test as authTest } from './auth.fixture.js';
 
 export interface PageFixtures {

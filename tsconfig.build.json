@@ -8,5 +8,5 @@
   },
   "include": ["src"],
   // The SauceDemo framework shares src/ with the library but is not part of the published package.
-  "exclude": ["src/pages", "src/components", "src/fixtures", "src/data", "src/models", "src/utils", "src/bini"]
+  "exclude": ["src/pages", "src/components", "src/fixtures", "src/data", "src/models", "src/utils", "src/ai/bini"]
 }
