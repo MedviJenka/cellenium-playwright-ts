@@ -19,13 +19,13 @@ test.describe('visual_user: bini detects wrong product photos @known-defect @bin
       async ({ inventoryPage, bini }) => {
         await inventoryPage.goto();
 
-        const verdict = await test.step(`bini inspects "${productName}"`, () =>
-          bini.check(inventoryPage.productCard(productName).root, productPhotoExpectation(productName), {
+        const { answer } = await test.step(`bini inspects "${productName}"`, () =>
+          bini.run(inventoryPage.productCard(productName).root, productPhotoExpectation(productName), {
             name: productName,
             context: productCardContext,
           }));
 
-        expect(verdict.passed, `bini: ${verdict.observed} – ${verdict.reason}`).toBe(true);
+        expect(answer.verdict, `bini: ${answer.answer}`).toBe('pass');
       },
     );
   }
@@ -40,17 +40,15 @@ test.describe('visual_user: bini compares product photos with their references @
       async ({ inventoryPage, bini }) => {
         await inventoryPage.goto();
 
-        const verdict = await test.step(`bini compares "${productName}" with its reference`, () =>
+        const { answer } = await test.step(`bini compares "${productName}" with its reference`, () =>
           bini.compare(
             inventoryPage.productCard(productName).image,
             referenceImage,
             productReferenceExpectation(productName),
-            {
-              name: productName,
-            },
+            { name: productName },
           ));
 
-        expect(verdict.matches, `bini: ${verdict.actual_depicts} – ${verdict.reason}`).toBe(true);
+        expect(answer.verdict, `bini: ${answer.answer}`).toBe('pass');
       },
     );
   }
