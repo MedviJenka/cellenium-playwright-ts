@@ -3,7 +3,7 @@
  *
  *     cellenium init     scaffold .env, protect secrets in .gitignore, install Chromium and Claude Code commands
  *     cellenium claude   install the Claude Code commands and skills into .claude/ (or ~/.claude with --global)
- *     cellenium doctor   verify configuration, YAML locator files, and the browser
+ *     cellenium doctor   verify configuration and the browser
  */
 
 import { spawnSync } from 'node:child_process';
@@ -13,7 +13,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { fetchLocators } from './locators/locators.js';
 import { loadSettings, type Settings } from './settings.js';
 
 /** Repository root in a checkout, package root when installed: the parent of src/ and dist/. */
@@ -105,8 +104,7 @@ function init(ctx: CliContext, flags: Record<string, boolean | undefined>): numb
   ctx.out(
     '\nnext steps:\n' +
       '  1. fill in .env\n' +
-      '  2. add one locators/<Screen>.yaml file per screen (see the README)\n' +
-      '  3. run `npx cellenium doctor`',
+      '  2. run `npx cellenium doctor`',
   );
   return 0;
 }
@@ -182,39 +180,6 @@ function checkConfig(ctx: CliContext): Settings | undefined {
   }
 }
 
-function checkLocators(ctx: CliContext, config: Settings): boolean {
-  const directory = config.LOCATORS_DIR;
-  const shown = path.relative(ctx.cwd, directory) || directory;
-  if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) {
-    fail(ctx, `${shown}/ not found`, 'create it with one <Screen>.yaml file per screen, or set LOCATORS_DIR');
-    return false;
-  }
-  const files = fs.readdirSync(directory);
-  const screens = files
-    .filter((file) => file.endsWith('.yaml'))
-    .map((file) => file.slice(0, -'.yaml'.length))
-    .sort();
-  const misnamed = files.filter((file) => file.endsWith('.yml'));
-  if (misnamed.length > 0) {
-    fail(ctx, `ignored ${misnamed.join(', ')} in ${shown}/`, 'locator files must end in .yaml');
-  }
-  if (screens.length === 0) {
-    fail(ctx, `no .yaml locator files in ${shown}/`, 'add one <Screen>.yaml file per screen');
-    return false;
-  }
-  let healthy = true;
-  for (const screen of screens) {
-    try {
-      fetchLocators(screen, directory);
-    } catch (error) {
-      fail(ctx, (error as Error).message);
-      healthy = false;
-    }
-  }
-  if (healthy) ok(ctx, `locators valid in ${shown}/ - screens: ${screens.join(', ')}`);
-  return healthy && misnamed.length === 0;
-}
-
 async function checkBrowser(ctx: CliContext): Promise<boolean> {
   let chromium: typeof import('@playwright/test').chromium;
   try {
@@ -237,7 +202,6 @@ async function doctor(ctx: CliContext, flags: Record<string, boolean | undefined
   ctx.out('cellenium doctor');
   const config = checkConfig(ctx);
   const results = [config !== undefined];
-  if (config) results.push(checkLocators(ctx, config));
   if (!flags['skip-browser']) results.push(await checkBrowser(ctx));
   const healthy = results.every(Boolean);
   ctx.out(healthy ? '\nall checks passed' : '\nsome checks failed');
@@ -253,7 +217,7 @@ const USAGE = `usage: cellenium <command> [options]
 commands:
   init     scaffold .env, protect secrets, install Chromium     [--force] [--skip-browser] [--with-deps] [--skip-claude]
   claude   install the Claude Code commands and skills          [--global] [--force]
-  doctor   verify configuration, locator files, and the browser [--skip-browser]`;
+  doctor   verify configuration and the browser                [--skip-browser]`;
 
 const OPTIONS = {
   init: ['force', 'skip-browser', 'with-deps', 'skip-claude'],

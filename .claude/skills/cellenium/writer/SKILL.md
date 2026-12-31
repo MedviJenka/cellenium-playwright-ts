@@ -15,13 +15,10 @@ Require a `test-spec` case set or equivalent explicit acceptance criteria. Prese
 ## Rules
 
 1. **Follow the repository**
-   - Read `playwright.config.ts` (projects, `testDir`, `testMatch`, `use`, `baseURL`), `package.json` scripts, `tsconfig.json`, fixture modules (`test.extend`), nearby specs, page-object classes (`src/pages`, `src/components`), and the YAML locator files before editing.
+   - Read `playwright.config.ts` (projects, `testDir`, `testMatch`, `use`, `baseURL`), `package.json` scripts, `tsconfig.json`, fixture modules (`test.extend`), nearby specs, and page-object classes (`src/pages`, `src/components`) before editing.
    - Match the existing import style (ESM imports need the `.js` suffix under `NodeNext`), naming, tags, and test placement.
    - Reuse fixtures and helpers before adding new ones.
-   - For UI tests, follow the element pattern the target area already uses. Selectors never appear inline in spec files.
-     - **Page objects** (the established suite): import `test` and `expect` from the repository's fixture module (for example `src/fixtures/test.fixture.ts`), request page fixtures such as `loginPage`, and use their `Locator` fields and methods. Add a missing element as a `readonly` `Locator` field in the page or component class, built in the constructor with `getByRole`, `getByLabel`, `getByTestId`, or another stable locator.
-     - **YAML POM** (cellenium engine): import `test` and `expect` from `cellenium/fixtures`, select the screen with `test.use({ screenName: '<Screen>' })`, and use elements by logical name: `await engine.getElement('<name>')`. Switch screens after a navigation with `engine.screen = '<Screen>'`. Selectors live in `locators/<Screen>.yaml`.
-     - Do not mix the two patterns for one screen, and do not migrate existing tests between them unless asked.
+   - For UI tests, get elements from page objects. Selectors never appear inline in spec files: import `test` and `expect` from the repository's fixture module (for example `src/fixtures/test.fixture.ts`), request page fixtures such as `loginPage`, and use their `Locator` fields and methods. Add a missing element as a `readonly` `Locator` field in the page or component class, built in the constructor with `getByRole`, `getByLabel`, `getByTestId`, or another stable locator.
 
 2. **Test behavior, not implementation**
    - Exercise public functions, classes, endpoints, commands, events, or user surfaces.

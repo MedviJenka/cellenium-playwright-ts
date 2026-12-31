@@ -1,17 +1,5 @@
 export { BrowserManager, type BrowserManagerOptions } from './engine/browserManager.js';
-export { PageEngine, type PageEngineOptions } from './engine/pageEngine.js';
-export { fetchLocalLocators, localLocatorsPath } from './locators/localLocators.js';
-export {
-  clearLocatorCache,
-  fetchLocators,
-  getEntry,
-  getLocator,
-  LOCATOR_MAP,
-  LocatorEntrySchema,
-  STRATEGIES,
-  type LocatorEntry,
-  type Strategy,
-} from './locators/locators.js';
+export { PageEngine, type PageEngineOptions, type Target } from './engine/pageEngine.js';
 export {
   attachLogs,
   formatRecord,

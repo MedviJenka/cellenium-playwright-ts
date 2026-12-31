@@ -250,17 +250,17 @@ for (const name of ['Gmail', 'Images']) {
 }
 ```
 
-**Option fixtures** take a value that each file or `describe` block sets with `test.use`. This repo's `engine` fixture works this way:
+**Option fixtures** take a value that each file or `describe` block sets with `test.use`:
 
 ```ts
-export const test = base.extend<{ screenName: string | undefined; engine: PageEngine }>({
-  screenName: [undefined, { option: true }],
-  engine: async ({ page, screenName }, use) => {
-    await use(new PageEngine(page, { screen: screenName }));
+export const test = base.extend<{ locale: string; home: HomePage }>({
+  locale: ['en-US', { option: true }],
+  home: async ({ page, locale }, use) => {
+    await use(new HomePage(page, locale));
   },
 });
 
-test.use({ screenName: 'PlaywrightHome' });
+test.use({ locale: 'he-IL' });
 ```
 
 **Factory fixtures** return a function, so the test decides the inputs. See Exercise 6.
@@ -652,10 +652,9 @@ The failure output prints the trace path, and the error's call log already shows
 
 | Cellenium | Plain Playwright | Worth knowing |
 | --- | --- | --- |
-| `engine` fixture (`src/fixtures.ts`) | Section 4.4, option fixtures | `test.use({ screenName })` selects `locators/<Screen>.yaml`; the engine wraps the built-in `page`, so it reuses the worker's browser |
+| `engine` fixture (`src/fixtures.ts`) | Section 4.4, fixtures | The engine wraps the built-in `page`, so it reuses the worker's browser |
 | `BrowserManager` (`src/engine/browserManager.ts`) | `browser`, `context`, and `page` fixtures | For scripts outside Playwright Test. Each `launch()` starts its own browser, so don't use it inside tests |
-| `getElement` (`src/engine/pageEngine.ts`) | Page object locators | Waits for `attached`, not `visible`; the action you call next does its own waiting |
-| `LOCATOR_MAP` (`src/locators/locators.ts`) | Section 5 | Every strategy applies `.first()`, so a selector that matches too many elements won't throw a strict mode error. There is no role strategy, the first choice in Section 5 |
+| `getElement` (`src/engine/pageEngine.ts`) | Page object locators | Takes a `Locator` or selector string and waits for `attached`, not `visible`; the action you call next does its own waiting |
 
 ## 10. Troubleshooting
 

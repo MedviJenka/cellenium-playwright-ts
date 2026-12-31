@@ -4,11 +4,11 @@ Cellenium Playwright is an experimental TypeScript browser-automation toolkit bu
 
 | Part | What it is |
 |---|---|
-| [**cellenium library**](#cellenium-library) | A YAML Page Object Model, a `PageEngine` and an `engine` fixture that resolve element names through it, a structured logger for the HTML report, OpenAI vision and tool-calling agent helpers, a LangGraph QA vision chain (vision agent, eval agent, final answer agent), and a `cellenium` CLI |
+| [**cellenium library**](#cellenium-library) | A `PageEngine` of logged page helpers and an `engine` fixture that wraps the test's page, a structured logger for the HTML report, OpenAI vision and tool-calling agent helpers, a LangGraph QA vision chain (vision agent, eval agent, final answer agent), and a `cellenium` CLI |
 | [**SauceDemo test suite**](#saucedemo-test-suite) | A complete Playwright Test project against https://www.saucedemo.com: functional, security, visual, API, known-defect and AI vision (bini) tests |
 | [**TestFlow Claude Code skills**](#testflow-claude-code-skills) | `/cellenium:*` commands that turn product requirements or a test plan into traceable tests, validated locators, execution evidence and a quality verdict |
 
-> **Status:** active development (version 0.5.0). The browser, locator and logging layers are usable. Configuration (`.env`, `locators/`) is read from your project's working directory.
+> **Status:** active development (version 0.5.0). The browser and logging layers are usable. Configuration (`.env`) is read from your project's working directory.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ In the project where you use cellenium, run:
 ```sh
 npx cellenium init     # writes a .env template, adds .env to .gitignore, installs Chromium and the Claude Code commands
 npx cellenium claude   # (re)installs the /cellenium:* Claude Code commands and skills into .claude/
-npx cellenium doctor   # checks settings, validates every locators/*.yaml file, and checks that Chromium launches
+npx cellenium doctor   # checks settings and checks that Chromium launches
 ```
 
 | Option | Effect |
@@ -59,7 +59,6 @@ The library reads these settings from `.env` in the working directory or from en
 
 ```dotenv
 APP_ENV=dev                      # free-form environment name, available as getConfig().APP_ENV
-LOCATORS_DIR=locators            # directory of <Screen>.yaml files
 SCREENSHOTS_DIR=data/screenshots # where engine.getScreenshot() saves images
 TEST_HEADLESS=true
 LOG_LEVEL=info                   # debug | info | warning | error | fatal
@@ -69,60 +68,22 @@ OPENAI_API_KEY=
 
 `getConfig()` returns the loaded settings; `loadSettings({ cwd, env })` loads them from another directory or environment. Never commit `.env`.
 
-### YAML Page Object Model
-
-You create the `locators/` folder in your own project. This repository does not ship one, because the SauceDemo suite keeps its locators in TypeScript page objects (`src/pages`, `src/components`). The folder name is set by `LOCATORS_DIR`.
-
-Each screen has one file, `locators/<Screen>.yaml`, that maps element names to locators:
-
-```yaml
-# locators/PlaywrightHome.yaml
-hero_title:
-  strategy: CSS
-  value: h1.hero__title
-  comments: main tagline
-
-get_started:
-  strategy: LINK_TEXT
-  value: Get started
-  actions: click
-```
-
-| Field | Purpose |
-|---|---|
-| `strategy` | `NAME`, `XPATH`, `ID`, `CSS`, `CLASS_NAME`, `LINK_TEXT`, `TAG_NAME`, or `TEST_ID` (case-insensitive) |
-| `value` | Locator value for that strategy (a string; quotes and backslashes are escaped for you) |
-| `actions` | Optional metadata |
-| `comments` | Optional notes |
-
-Rules:
-
-- The file name must match the screen name exactly, including case, and end in `.yaml`. This is checked on every OS, so a `login.yaml` for screen `Login` fails on Windows too, not only on Linux CI.
-- Each strategy resolves to the first match, so duplicate matches do not trip Playwright's strict mode.
-- Each file is validated with Zod and read once per worker process (`clearLocatorCache()` resets it).
-- A missing file, invalid YAML (including duplicate keys and custom tags), an unknown strategy, or a missing element name throws an error that names the screen and element.
-
 ### Writing tests
 
-Import `test` and `expect` from `cellenium/fixtures`, and pick the screen with `test.use`:
+Import `test` and `expect` from `cellenium/fixtures`. The engine methods take a Playwright `Locator` or a selector string; keep the locators themselves in page objects:
 
 ```ts
 import { expect, test } from 'cellenium/fixtures';
 
-test.use({ screenName: 'PlaywrightHome' });
-
-test('Get started opens the installation docs', async ({ engine, log }) => {
+test('Get started opens the installation docs', async ({ engine, page, log }) => {
   await engine.getWeb('https://playwright.dev/');
-  await (await engine.getElement('get_started')).click();
+  await (await engine.getElement(page.getByRole('link', { name: 'Get started' }))).click();
 
-  engine.screen = 'PlaywrightDocs'; // switch screens after a navigation
   await log.step('check the docs title', async () => {
-    await expect(await engine.getElement('title')).toHaveText('Installation');
+    await expect(await engine.getElement('h1')).toHaveText('Installation');
   });
 });
 ```
-
-The fixture option is called `screenName` because Playwright already has a `screen` option for the emulated screen size.
 
 ### Logging
 
@@ -140,10 +101,10 @@ Outside a running test the logger only writes to the console. To add it to your 
 ```ts
 import { BrowserManager } from 'cellenium';
 
-const browser = await BrowserManager.launch({ screen: 'PlaywrightHome', headless: true });
+const browser = await BrowserManager.launch({ headless: true });
 try {
   await browser.engine.getWeb('https://playwright.dev/');
-  console.log(await (await browser.engine.getElement('hero_title')).textContent());
+  console.log(await (await browser.engine.getElement('h1.hero__title')).textContent());
   console.log(await browser.engine.getScreenshot('playwright-home'));
 } finally {
   await browser.teardown();
@@ -224,7 +185,7 @@ Every screenshot, reference image and chain result is saved in the test's output
 ### Structure
 
 ```text
-src/pages/            One page object per page: locators (getByRole / getByTestId, not YAML) and user actions, no assertions
+src/pages/            One page object per page: locators (getByRole / getByTestId) and user actions, no assertions
 src/components/       HeaderComponent and ProductCardComponent, shared by several pages
 src/fixtures/         auth.fixture.ts (storageState per role), test.fixture.ts (page objects, bini)
 src/data/             Users, login scenarios, products, checkout data, security payloads, env defaults
@@ -268,14 +229,14 @@ PRD → test specification → UI locators → test writer → executor → eval
 | Optional | `web` | Explore a live application in a real browser and produce reproducible bug evidence (report only; it does not change application code) |
 | 1 | `prd-reader` | Extract explicit, derived, and unknown test requirements from the PRD |
 | 2 | `test-spec` | Design traceable test cases, boundaries, fixtures, and execution prerequisites |
-| 3 | `locator-writer` | For UI cases, validate stable Playwright selectors and write them to page-object classes or `locators/<Screen>.yaml` |
+| 3 | `locator-writer` | For UI cases, validate stable Playwright selectors and write them to page-object classes |
 | 4 | `writer` | Implement deterministic, behavior-focused Playwright Test tests in TypeScript |
 | 5 | `executor` | List tests, run targeted and related tests, and classify failures |
 | 6 | `evaluator` | Evaluate traceability, regression sensitivity, coverage quality, and execution evidence |
 
 `artifact` runs the complete pipeline and repeats only the affected downstream stages when evaluation finds a defect.
 
-Run Claude Code from the repository and invoke the pipeline or one stage, for example `/cellenium:artifact`, `/cellenium:web` or `/cellenium:writer`. The skills are manual-only. The locator writer previews changes before it replaces existing locator entries, verifies selectors against the live UI, and validates the files with `cellenium doctor`.
+Run Claude Code from the repository and invoke the pipeline or one stage, for example `/cellenium:artifact`, `/cellenium:web` or `/cellenium:writer`. The skills are manual-only. The locator writer previews changes before it replaces existing locators and verifies selectors against the live UI.
 
 ### takeoff
 
@@ -317,7 +278,7 @@ npm run format:check     # format to rewrite
 npm run build            # compile the library to dist/
 ```
 
-`tests/unit/` covers the library with fake pages and temporary directories: locator loading and resolution, the page engine, settings, the logger, the CLI, the vision and agent helpers, and the QA vision chain (`qaChain.spec.ts`, with a scripted fake OpenAI client). ESLint and Prettier cover the SauceDemo suite, bini and the QA vision chain (`src/ai/`).
+`tests/unit/` covers the library with fake pages and temporary directories: the page engine, settings, the logger, the CLI, the vision and agent helpers, and the QA vision chain (`qaChain.spec.ts`, with a scripted fake OpenAI client). ESLint and Prettier cover the SauceDemo suite, bini and the QA vision chain (`src/ai/`).
 
 ### CI
 
@@ -333,7 +294,6 @@ Run `playwright.yml` manually with `update_snapshots` to generate Linux visual b
 
 ```text
 src/settings.ts                  Environment-backed runtime configuration
-src/locators/                    YAML loading, validation, and Playwright locator resolution
 src/engine/                      PageEngine and BrowserManager
 src/fixtures.ts                  `engine` and `log` fixtures (exported as cellenium/fixtures)
 src/logger.ts                    Structured logger and report attachments
