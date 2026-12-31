@@ -51,7 +51,7 @@ If any input is unavailable, evaluate the reachable evidence and label the missi
    - Mocks replace external boundaries rather than internal collaborators.
    - Fixtures have narrow scope and clear ownership.
    - Data-driven case tables improve coverage without hiding scenarios.
-   - UI tests get elements from the repository's established element source (page-object `Locator` fields or logical names in the YAML Page Object Model), never from raw selectors inline in the spec, and use web-first assertions rather than one-shot checks.
+   - UI tests get elements from page-object `Locator` fields, never from raw selectors inline in the spec, and use web-first assertions rather than one-shot checks.
    - Names explain condition and result.
    - Setup and helper complexity do not obscure the behavior.
 

@@ -23,7 +23,7 @@ Report findings; do not silently rewrite code. When the user asks for fixes, rou
 1. **Working tree:** run `git status` and account for every changed or untracked file, including partial output from earlier or interrupted runs. Nothing unexplained may remain.
 2. **Stage outputs:** every completed stage has its output. That means `PRD-*` requirements, `TST-*` cases with file plan, verified locators, and test files at the planned paths. Stable IDs are preserved across handoffs.
 3. **Traceability:** every `PRD-*` requirement maps to at least one `TST-*` case, every `TST-*` case maps to a `test()`, and no test exists without a requirement.
-4. **Locators:** every element the tests use comes from the screen's established source (a page-object `Locator` field or an entry in the correct `locators/<Screen>.yaml`), no spec file contains raw selectors, and each element resolves on the live page.
+4. **Locators:** every element the tests use comes from a page-object `Locator` field, no spec file contains raw selectors, and each element resolves on the live page.
 5. **Fixtures and data:** every fixture, test-data file, account, and environment variable the new tests need exists and is wired in.
 6. **System still healthy:** recheck the `before-startup` critical items: dependencies, browser launch, settings load, and target reachability. An environment that has since degraded is a FAIL.
 

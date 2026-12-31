@@ -22,7 +22,7 @@ When sources disagree, preserve the higher-authority product contract and report
 ## Process
 
 1. **Inspect existing test conventions**
-   - Locate `playwright.config.ts` (projects, `testDir`, `use`), fixture modules (`test.extend`), factories, tags, page-object classes (`src/pages`, `src/components`), the YAML locator files, and nearby specs. Note which element pattern each target screen uses.
+   - Locate `playwright.config.ts` (projects, `testDir`, `use`), fixture modules (`test.extend`), factories, tags, page-object classes (`src/pages`, `src/components`), and nearby specs.
    - Reuse established file placement, naming, fixture scope, async style, and assertion patterns.
    - Do not introduce a second testing convention.
 

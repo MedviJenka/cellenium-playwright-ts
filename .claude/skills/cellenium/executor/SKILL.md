@@ -23,7 +23,7 @@ Accept test files, `file:line` locations, titles, tags, projects, `TST-*` case m
 2. **Check prerequisites without exposing secrets**
    - Verify required variables by name and presence only.
    - Verify files, Playwright browsers, local services, databases, and credentials required by the selected layer. Install a missing browser (`npx playwright install chromium`) only when the user agrees.
-   - In a project that uses cellenium YAML locators, `npx cellenium doctor` checks the settings, the YAML locator files, and that Chromium launches. Inside the cellenium repository itself, run `node dist/bin.js doctor` after `npm run build`.
+   - In a cellenium project, `npx cellenium doctor` checks the settings and that Chromium launches. Inside the cellenium repository itself, run `node dist/bin.js doctor` after `npm run build`.
    - Distinguish a missing prerequisite from a product failure.
    - For headed runs on Linux CI, use the repository's Xvfb convention when present.
 
