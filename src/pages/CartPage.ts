@@ -11,12 +11,14 @@ export class CartPage {
   readonly cartItems: Locator;
   readonly itemNames: Locator;
   readonly checkoutButton: Locator;
+  readonly continueShoppingButton: Locator;
 
   constructor(private readonly page: Page) {
     this.header = new HeaderComponent(page);
     this.cartItems = ProductCardComponent.allIn(page);
     this.itemNames = this.cartItems.getByTestId('inventory-item-name');
     this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
+    this.continueShoppingButton = page.getByRole('button', { name: 'Continue Shopping' });
   }
 
   async goto(): Promise<void> {
@@ -37,5 +39,9 @@ export class CartPage {
 
   async checkout(): Promise<void> {
     await log.step('start checkout', () => this.checkoutButton.click());
+  }
+
+  async continueShopping(): Promise<void> {
+    await log.step('continue shopping', () => this.continueShoppingButton.click());
   }
 }
