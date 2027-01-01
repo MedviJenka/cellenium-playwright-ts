@@ -48,9 +48,10 @@ jobs:
       BLOB_NAME: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The setup project (login, saved storageState) always runs on Chromium, so Firefox jobs need it too.
       - uses: ./.github/actions/setup
         with:
-          browsers: ${{ matrix.browser }}
+          browsers: ${{ matrix.browser == 'chromium' && 'chromium' || format('chromium {0}', matrix.browser) }}
       - name: Run functional and security tests
         run: npx playwright test --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

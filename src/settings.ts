@@ -7,8 +7,6 @@ import { z } from 'zod';
 const SettingsSchema = z.object({
   /** Free-form environment name (dev, staging, ...) for tests and scripts to branch on. */
   APP_ENV: z.string().default('dev'),
-  /** Directory of `<screen>.yaml` locator files, relative to the working directory. */
-  LOCATORS_DIR: z.string().default('locators'),
   /** Where `PageEngine.getScreenshot` saves images, relative to the working directory. */
   SCREENSHOTS_DIR: z.string().default(path.join('data', 'screenshots')),
   TEST_HEADLESS: z.stringbool().default(true),
@@ -42,7 +40,6 @@ export function loadSettings({ cwd = process.cwd(), env = process.env }: LoadOpt
   const settings = result.data;
   return {
     ...settings,
-    LOCATORS_DIR: path.resolve(cwd, settings.LOCATORS_DIR),
     SCREENSHOTS_DIR: path.resolve(cwd, settings.SCREENSHOTS_DIR),
   };
 }

@@ -38,7 +38,7 @@ Do not fix anything silently. For each FAIL, give the exact fix command or actio
 ## 4. External services
 
 9. **Application under test:** confirm the target URL or service responds with the expected page or status from this machine.
-10. **Locator source:** for UI work, identify whether each screen the target flow needs uses page-object classes (`src/pages`, `src/components`) or YAML locator files. Page objects must type-check. A YAML screen needs `locators/<Screen>.yaml` with the exact screen name and case, and every file must validate (`npx cellenium doctor --skip-browser`).
+10. **Locator source:** for UI work, identify the page-object classes (`src/pages`, `src/components`) each screen of the target flow needs. Page objects must type-check.
 11. **AI and model services:** when vision or LLM components are used, confirm the configured model and API key work with a minimal call.
 
 ## 5. Test infrastructure

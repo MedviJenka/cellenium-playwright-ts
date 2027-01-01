@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { main, type CliContext } from '../../src/cli.js';
-import { clearLocatorCache } from '../../src/locators/locators.js';
 import { tempDir } from './helpers.js';
 
 function project(testInfo: Parameters<typeof tempDir>[0]) {
@@ -19,15 +18,13 @@ function project(testInfo: Parameters<typeof tempDir>[0]) {
   return { cwd, ctx, output: () => lines.join('\n'), commands, file: (name: string) => path.join(cwd, name) };
 }
 
-test.beforeEach(() => clearLocatorCache());
-
 test('init writes .env and protects it in .gitignore', async ({}, testInfo) => {
   const p = project(testInfo);
   fs.writeFileSync(p.file('.gitignore'), 'node_modules/');
 
   expect(await main(['init', '--skip-browser'], p.ctx)).toBe(0);
 
-  expect(fs.readFileSync(p.file('.env'), 'utf8')).toContain('LOCATORS_DIR=locators');
+  expect(fs.readFileSync(p.file('.env'), 'utf8')).toContain('TEST_HEADLESS=true');
   expect(fs.readFileSync(p.file('.gitignore'), 'utf8').split('\n')).toEqual(['node_modules/', '.env', '']);
 });
 
@@ -91,33 +88,13 @@ test('claude --global installs into the home directory', async ({}, testInfo) =>
   expect(fs.existsSync(path.join(p.cwd, 'home/.claude/commands/cellenium/web.md'))).toBe(true);
 });
 
-test('doctor lists valid locator screens', async ({}, testInfo) => {
+test('doctor passes with default settings', async ({}, testInfo) => {
   const p = project(testInfo);
-  fs.mkdirSync(p.file('locators'));
-  fs.writeFileSync(p.file('locators/Home.yaml'), 'search:\n  strategy: NAME\n  value: q\n');
 
   expect(await main(['doctor', '--skip-browser'], p.ctx)).toBe(0);
 
-  expect(p.output()).toContain('screens: Home');
+  expect(p.output()).toContain('settings loaded');
   expect(p.output()).toContain('OPENAI_MODEL is not set');
-});
-
-test('doctor fails without a locators directory', async ({}, testInfo) => {
-  const p = project(testInfo);
-
-  expect(await main(['doctor', '--skip-browser'], p.ctx)).toBe(1);
-
-  expect(p.output()).toContain('locators/ not found');
-});
-
-test('doctor reports an invalid locator', async ({}, testInfo) => {
-  const p = project(testInfo);
-  fs.mkdirSync(p.file('locators'));
-  fs.writeFileSync(p.file('locators/Home.yaml'), 'search:\n  strategy: SHADOW\n  value: q\n');
-
-  expect(await main(['doctor', '--skip-browser'], p.ctx)).toBe(1);
-
-  expect(p.output()).toContain("Invalid locator 'search' on screen 'Home'");
 });
 
 test('unknown commands and flags print usage', async ({}, testInfo) => {
@@ -137,17 +114,6 @@ test('help exits successfully', async ({}, testInfo) => {
   expect(await main(['doctor', '--help'], p.ctx)).toBe(0);
   expect(p.output()).toContain('usage: cellenium');
   expect(p.output()).not.toContain('cellenium doctor');
-});
-
-test('doctor fails on .yml locator files', async ({}, testInfo) => {
-  const p = project(testInfo);
-  fs.mkdirSync(p.file('locators'));
-  fs.writeFileSync(p.file('locators/Home.yaml'), 'search:\n  strategy: NAME\n  value: q\n');
-  fs.writeFileSync(p.file('locators/Login.yml'), 'user:\n  strategy: ID\n  value: u\n');
-
-  expect(await main(['doctor', '--skip-browser'], p.ctx)).toBe(1);
-
-  expect(p.output()).toContain('ignored Login.yml');
 });
 
 test('doctor reports invalid settings by name', async ({}, testInfo) => {

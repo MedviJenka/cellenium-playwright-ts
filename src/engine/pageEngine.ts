@@ -3,7 +3,6 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { Logger } from '../logger.js';
-import { getEntry, getLocator } from '../locators/locators.js';
 import { getConfig } from '../settings.js';
 
 const log = new Logger('page-engine');
@@ -18,33 +17,27 @@ export function xpathLiteral(value: string): string {
     .join(`, "'", `)})`;
 }
 
+/** An element: a Playwright Locator, or a selector string for `page.locator()`. */
+export type Target = Locator | string;
+
 export interface PageEngineOptions {
-  /** Screen whose `<screen>.yaml` resolves element names. Switch it after a navigation. */
-  screen?: string;
-  /** Defaults to the LOCATORS_DIR setting. */
-  locatorsDir?: string;
   /** Defaults to the SCREENSHOTS_DIR setting. */
   screenshotsDir?: string;
 }
 
 /**
- * Page helpers that resolve element names through the POM of the current screen.
+ * Logged page helpers over a Playwright page.
  *
  * The engine does not own the browser: in tests the `engine` fixture wraps the
  * per-test `page` of Playwright Test, in scripts use `BrowserManager`.
- * Switch screens after a navigation with `engine.screen = 'Dashboard'`.
  */
 export class PageEngine {
-  screen?: string;
-  private readonly locatorsDir?: string;
   private readonly screenshotsDir?: string;
 
   constructor(
     public page: Page,
     options: PageEngineOptions = {},
   ) {
-    this.screen = options.screen;
-    this.locatorsDir = options.locatorsDir;
     this.screenshotsDir = options.screenshotsDir;
   }
 
@@ -52,35 +45,34 @@ export class PageEngine {
     return this.page.context();
   }
 
-  /** The Locator of a named element on the current screen, without waiting. */
-  locator(name: string): Locator {
-    return getLocator(this.page, this.screen, name, this.locatorsDir);
+  /** The Locator of a target, without waiting: a selector string resolves on the current page. */
+  locator(target: Target): Locator {
+    return typeof target === 'string' ? this.page.locator(target) : target;
   }
 
   async getWeb(url: string): Promise<void> {
     // Relative URLs resolve against `use.baseURL` in playwright.config.ts.
-    await log.step(`open ${url}`, () => this.page.goto(url), { data: { screen: this.screen } });
+    await log.step(`open ${url}`, () => this.page.goto(url));
   }
 
-  async getElement(name: string, timeout = 10_000): Promise<Locator> {
-    const locator = this.locator(name);
+  async getElement(target: Target, timeout = 10_000): Promise<Locator> {
+    const locator = this.locator(target);
     // A Locator is a lazy query, so wait to fail fast with a clear timeout.
     await locator.waitFor({ state: 'attached', timeout });
-    log.debug(`element found: ${name}`, { screen: this.screen });
+    log.debug(`element found: ${locator}`);
     return locator;
   }
 
-  getDynamicElement(attribute: string, name: string): Locator {
-    // explanation ............ //*[contains(@<attribute>, <value of name>)]
+  getDynamicElement(attribute: string, value: string): Locator {
+    // explanation ............ //*[contains(@<attribute>, <value>)]
     // example ................ //*[contains(@name, "btnK")]
-    const entry = getEntry(this.screen, name, this.locatorsDir);
-    return this.page.locator(`xpath=//*[contains(@${attribute}, ${xpathLiteral(entry.value)})]`);
+    return this.page.locator(`xpath=//*[contains(@${attribute}, ${xpathLiteral(value)})]`);
   }
 
-  async waitForElement(name: string, timeout = 5_000): Promise<Locator> {
-    const locator = this.locator(name);
-    await log.step(`wait for "${name}" to be visible`, () => locator.waitFor({ state: 'visible', timeout }), {
-      data: { screen: this.screen, timeout },
+  async waitForElement(target: Target, timeout = 5_000): Promise<Locator> {
+    const locator = this.locator(target);
+    await log.step(`wait for ${locator} to be visible`, () => locator.waitFor({ state: 'visible', timeout }), {
+      data: { timeout },
     });
     return locator;
   }
@@ -94,18 +86,20 @@ export class PageEngine {
     return file;
   }
 
-  async dropdown(name: string, label: string): Promise<void> {
-    await log.step(`select "${label}" in ${name}`, async () => (await this.getElement(name)).selectOption({ label }));
+  async dropdown(target: Target, label: string): Promise<void> {
+    const locator = this.locator(target);
+    await log.step(`select "${label}" in ${locator}`, async () => (await this.getElement(locator)).selectOption({ label }));
   }
 
-  async countElements(name: string, tag: string): Promise<number> {
-    const count = await (await this.getElement(name)).locator(tag).count();
-    log.info(`${count} ${tag} elements in ${name}`);
+  async countElements(target: Target, tag: string): Promise<number> {
+    const locator = await this.getElement(target);
+    const count = await locator.locator(tag).count();
+    log.info(`${count} ${tag} elements in ${locator}`);
     return count;
   }
 
-  async countRows(name: string, structure: string): Promise<number> {
-    return (await this.getElement(name)).locator(structure).count();
+  async countRows(target: Target, structure: string): Promise<number> {
+    return (await this.getElement(target)).locator(structure).count();
   }
 
   async pressKeyboardKey(key: string, modifier: string | null = 'Control'): Promise<void> {

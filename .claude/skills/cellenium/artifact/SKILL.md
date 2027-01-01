@@ -37,7 +37,7 @@ Do not proceed with a case whose expected result is unresolved.
 
 ### 3. Locator and Element Writer
 
-For UI cases, apply `locator-writer` to inspect the live page, validate stable Playwright selectors, and add or update the required elements in the repository's element source: page-object classes (`Locator` fields in `src/pages/*.ts` or `src/components/*.ts`) or YAML locator files (`locators/<Screen>.yaml`).
+For UI cases, apply `locator-writer` to inspect the live page, validate stable Playwright selectors, and add or update the required elements in the repository's page-object classes (`Locator` fields in `src/pages/*.ts` or `src/components/*.ts`).
 
 Skip this stage for non-UI tests or when every required logical element already has a verified locator. Never guess a selector when the page cannot be inspected.
 
@@ -93,7 +93,7 @@ The implemented `TST-*` cases and layer rationale.
 
 ### UI locators
 
-For UI cases, list the page-object `Locator` fields or YAML entries added or updated, per file, the type-check result (and `cellenium doctor` result for YAML files), and live selector validation results.
+For UI cases, list the page-object `Locator` fields added or updated, per file, the type-check result, and live selector validation results.
 
 
 ### Files
