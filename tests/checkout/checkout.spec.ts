@@ -25,9 +25,16 @@ test.describe('Checkout', () => {
 
     expect(selectedProducts.map((product) => product.name)).toEqual(productsToPurchase);
 
-    await test.step('go to the cart and start checkout', async () => {
+    await test.step('go to the cart', async () => {
       await inventoryPage.header.openCart();
       await expect(cartPage.itemNames).toHaveText(productsToPurchase);
+    });
+
+    await test.step('continue shopping keeps the cart', async () => {
+      await cartPage.continueShopping();
+      await expect(page).toHaveURL('/inventory.html');
+      await inventoryPage.header.openCart();
+      await expect(cartPage.cartItems).toHaveCount(selectedProducts.length);
       await cartPage.checkout();
     });
 
